@@ -1,0 +1,37 @@
+QT       += core gui sql
+
+greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
+
+CONFIG += C++11
+
+HEADERS += \
+    $$PWD/bg_blur_widget.h \
+    $$PWD/blur_window.h \
+    $$PWD/cmd_widget.h \
+    $$PWD/lock_widget.h \
+    $$PWD/main_widget.h \
+    $$PWD/rounded_rect_noise_widget.h \
+    $$PWD/time_widget.h \
+	$$PWD/calculate_engine.h \
+	$$PWD/calculate_expression.h \
+	$$PWD/document_highlighter.h \
+	$$PWD/dictionary.h \
+    
+SOURCES += \
+    $$PWD/bg_blur_widget.cpp \
+    $$PWD/blur_window.cpp \
+    $$PWD/cmd_widget.cpp \
+    $$PWD/lock_widget.cpp \
+    $$PWD/main_widget.cpp \
+    $$PWD/rounded_rect_noise_widget.cpp \
+    $$PWD/time_widget.cpp \
+	$$PWD/calculate_engine.cpp \
+	$$PWD/calculate_expression.cpp \
+	$$PWD/document_highlighter.cpp \
+	$$PWD/dictionary.cpp \
+
+INCLUDEPATH += \
+    $$PWD/../ \
+
+
+

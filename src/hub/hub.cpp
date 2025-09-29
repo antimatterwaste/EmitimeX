@@ -1,18 +1,59 @@
 #include "hub.h"
+#include <QApplication>
+#include <QDebug>
+#include <functional>
+#include "hotkey_manager.h"
+#include "utils/hook.h"
 
 //////////////////////////////////////////////////////////////////////////////
 
-Hub *Hub::instance() {
+Hub::Hub(QObject* parent) : QObject(parent) {}
+
+Hub* Hub::instance() {
   static Hub hub;
   return &hub;
 }
 
 void Hub::start_app() {
-  if (!ptr_time_widget_) {
-    ptr_time_widget_ = new TimeWidget(nullptr);
+  register_hotkeys();
+
+  if (!ptr_main_panel_) {
+    ptr_main_panel_ = new MainWidget(nullptr);
+    connect(ptr_main_panel_, &MainWidget::kill_app_signal, this,
+            &Hub::kill_app);
+  }
+  ptr_main_panel_->start();
+}
+
+void Hub::jam_user_input(bool need_unlock_handle) {
+  if (need_unlock_handle) {
+    SetHook(std::bind(&Hub::handle_unlock_screen, this));
+  } else {
+    SetHook(nullptr);
   }
 }
 
-Hub::Hub() {}
+void Hub::lock_screen() {
+  if (ptr_main_panel_) {
+    ptr_main_panel_->change_mode(MainWidget::LOCK);
+  }
+  jam_user_input(true);
+}
 
-Hub::~Hub() {}
+void Hub::handle_unlock_screen() {
+  if (ptr_main_panel_) {
+    ptr_main_panel_->change_mode(MainWidget::TIME);
+  }
+}
+
+void Hub::register_hotkeys() {
+  HotkeyManager::instance()->register_hotkey(
+      "shift+f4", std::bind(&Hub::jam_user_input, this, false));
+  HotkeyManager::instance()->register_hotkey(
+      "shift+f1", std::bind(&Hub::lock_screen, this));
+}
+
+void Hub::kill_app() {
+  HotkeyManager::instance()->reset_hotkey();
+  QApplication::quit();
+}

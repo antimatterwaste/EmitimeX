@@ -1,0 +1,70 @@
+#ifndef MAINPANEL_H
+#define MAINPANEL_H
+
+//////////////////////////////////////////////////////////////////////////////
+
+#include <QPointer>
+#include <QWidget>
+
+//////////////////////////////////////////////////////////////////////////////
+
+class QStackedWidget;
+class TimeWidget;
+class CmdWidget;
+class LockWidget;
+class BlurWindow;
+
+//////////////////////////////////////////////////////////////////////////////
+
+class MainWidget : public QWidget {
+  Q_OBJECT
+
+ public:
+  enum Mode {
+    UNKNOWN = 0,
+    TIME = 1,
+    CMD = 2,
+    LOCK = 3,
+  };
+  explicit MainWidget(QWidget* parent = nullptr);
+  void start();
+  void change_mode(Mode current_mode);
+
+ signals:
+  void kill_app_signal();
+
+ protected:
+  void timerEvent(QTimerEvent* event);
+  void keyPressEvent(QKeyEvent* event);
+  void moveEvent(QMoveEvent* event);
+  void focusInEvent(QFocusEvent* event);
+
+ private:
+  Mode current_mode() const;
+  Mode target_mode() const;
+  void init();
+  void check_geometry();
+  bool phasing() const;
+  void set_to_page(Mode current_mode);
+  void page_react();
+  void add_page(QWidget* widget);
+  void begin_phase();
+
+ private:
+  Mode target_mode_{TIME};
+  TimeWidget* ptr_time_framer_{nullptr};
+  CmdWidget* cmd_widget_{nullptr};
+  LockWidget* lock_widget_{nullptr};
+  QRectF current_geometry_;
+  QRectF target_geometry_;
+  QRectF geometry_diff_{0, 0, 0, 0};
+  int phase_{-1};
+  int phase_steps_{0};
+  QStackedWidget* stack_widget_{nullptr};
+  BlurWindow* blur_window_{nullptr};
+};
+typedef QPointer<MainWidget> MainPanelPtr;
+
+//////////////////////////////////////////////////////////////////////////////
+
+#endif  // MAINPANEL_H

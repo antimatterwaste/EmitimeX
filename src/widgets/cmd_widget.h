@@ -1,0 +1,95 @@
+#ifndef CMDWIDGET_H
+#define CMDWIDGET_H
+
+//////////////////////////////////////////////////////////////////////////////
+
+#include <QTextEdit>
+#include <QWidget>
+
+//////////////////////////////////////////////////////////////////////////////
+
+class RoundedRectNoiseWidget;
+class CmdEditWidget;
+class DocumentHighlighter;
+
+//////////////////////////////////////////////////////////////////////////////
+
+struct CmdInfo {
+  enum Type {
+    CALC = 0,
+  };
+  CmdInfo(Type type, const QString &data) {
+    this->type = type;
+    this->data = data;
+  }
+  Type type;
+  QString data;
+};
+
+//////////////////////////////////////////////////////////////////////////////
+
+class CmdWidget : public QWidget {
+  Q_OBJECT
+
+ public:
+  explicit CmdWidget(QWidget *parent = nullptr);
+  QRegion drag_region(const QPoint &zero_point);
+  inline static int widget_width() { return 1125; }
+  inline static int widget_height() { return 730; }
+  inline static int corner_width() { return 15; }
+  inline static int shade_width() { return 8; }
+  static QSize widget_size();
+  static QSize none_shade_size();
+
+ signals:
+  void kill_app_signal();
+
+ protected:
+  void paintEvent(QPaintEvent *event);
+  void resizeEvent(QResizeEvent *event);
+  void showEvent(QShowEvent *event);
+
+ private:
+  QPixmap bg_;
+  CmdEditWidget *edit_widget_{nullptr};
+  RoundedRectNoiseWidget *noise_widget_{nullptr};
+  int corner_width_{0};
+  int shade_width_{0};
+};
+
+//////////////////////////////////////////////////////////////////////////////
+
+class CmdEditWidget : public QTextEdit {
+  Q_OBJECT
+ public:
+  explicit CmdEditWidget(QWidget *parent = nullptr);
+
+ signals:
+  void kill_app_signal();
+
+ protected:
+  void keyPressEvent(QKeyEvent *e);
+
+ private:
+  void select_all();
+  void clear();
+  void reset_cursor_format();
+  QString help_html();
+  QString formated_math_expression(const QString &expression);
+  int available_width();
+  void delete_line();
+  QString get_line_text();
+  void insert_seperator_line();
+  void move_text_cursor(QTextCursor::MoveOperation op);
+  void handle_cmd();
+  void handle_cmd_k(const QString &line_text);
+  void handle_cmd_c(const QString &line_text);
+  void handle_cmd_d(const QString &line_text);
+
+ private:
+  DocumentHighlighter *document_highlighter_{nullptr};
+};
+
+//////////////////////////////////////////////////////////////////////////////
+
+#endif  // CMDWIDGET_H

@@ -1,0 +1,254 @@
+#include "main_widget.h"
+#include <QDebug>
+#include <QHBoxLayout>
+#include <QHotkey>
+#include <QKeyEvent>
+#include <QPainter>
+#include <QStackedWidget>
+#include <QTimer>
+#include "blur_window.h"
+#include "cmd_widget.h"
+#include "lock_widget.h"
+#include "rounded_rect_noise_widget.h"
+#include "time_widget.h"
+#include "utils/drag_move.h"
+#include "utils/tools.h"
+
+MainWidget::MainWidget(QWidget* parent) : QWidget(parent) { init(); }
+
+void MainWidget::init() {
+  setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
+  setAttribute(Qt::WA_TranslucentBackground);
+
+  ptr_time_framer_ = new TimeWidget(this);
+  add_page(ptr_time_framer_);
+
+  cmd_widget_ = new CmdWidget(this);
+  connect(cmd_widget_, &CmdWidget::kill_app_signal, this,
+          &MainWidget::kill_app_signal);
+  add_page(cmd_widget_);
+
+  lock_widget_ = new LockWidget(this);
+  add_page(lock_widget_);
+
+  QSize desktop_size = Tools::desktop_size();
+
+  setFixedSize(370, 58);
+  move(desktop_size.width() - width(), 0);
+
+  target_geometry_ = geometry();
+
+  QHotkey* hotkey = new QHotkey;
+  hotkey->setShortcut(QKeySequence("shift+alt+m"), true);
+  connect(hotkey, &QHotkey::activated, [this]() { change_mode(CMD); });
+
+  MouseMoveManager::instance()->register_widget(this);
+}
+
+void MainWidget::start() {
+  int interval = 16;
+  startTimer(interval);
+  if (ptr_time_framer_) {
+    ptr_time_framer_->start();
+  }
+  NoisePixResource::instance()->init_resource_async();
+}
+
+void MainWidget::timerEvent(QTimerEvent* event) {
+  Q_UNUSED(event)
+
+  do {  // TimeWidget鼠标检测;
+    if (current_mode() != TIME) {
+      break;
+    }
+    if (!phasing()) {
+      bool show = !geometry().contains(QCursor::pos());
+      setVisible(show);
+    }
+  } while (0);
+  do {
+    if (current_mode() != CMD) {
+      break;
+    }
+    if (!cmd_widget_) {
+      break;
+    }
+    QCursor cursor = cmd_widget_->drag_region(pos()).contains(QCursor::pos())
+                         ? Qt::PointingHandCursor
+                         : Qt::ArrowCursor;
+    setCursor(cursor);
+    if (!hasFocus()) {
+      activateWindow();
+    }
+    if (!blur_window_) {
+      blur_window_ = new BlurWindow(nullptr);
+      blur_window_->setFixedSize(CmdWidget::none_shade_size());
+    }
+    if (!blur_window_->isVisible()) {
+      QPoint move_pos{CmdWidget::shade_width() + x(),
+                      CmdWidget::shade_width() + y()};
+      blur_window_->move(move_pos);
+      blur_window_->show();
+      Tools::raise_window(blur_window_->winId());
+    }
+  } while (0);
+
+  if (current_mode() != CMD && blur_window_ && blur_window_->isVisible()) {
+    blur_window_->hide();
+  }
+
+  if (current_mode() == TIME) {
+    set_to_page(TIME);
+  }
+
+  if (current_mode() == TIME &&
+      pos() != QPoint(Tools::desktop_size().width() - 370, 0)) {
+    move(QPoint(Tools::desktop_size().width() - 370, 0));
+  }
+
+  if (phasing()) {
+    check_geometry();
+  }
+}
+
+void MainWidget::keyPressEvent(QKeyEvent* event) {
+  int key = event->key();
+  if (key == Qt::Key_Escape) {
+    change_mode(TIME);
+  }
+}
+
+void MainWidget::moveEvent(QMoveEvent* event) {
+  if (current_mode() == CMD && blur_window_ && blur_window_->isVisible()) {
+    QPoint move_pos{CmdWidget::shade_width() + event->pos().x(),
+                    CmdWidget::shade_width() + event->pos().y()};
+    blur_window_->move(move_pos);
+  }
+}
+
+void MainWidget::focusInEvent(QFocusEvent* event) {
+  Q_UNUSED(event)
+  if (blur_window_ && blur_window_->isVisible()) {
+    Tools::raise_window(blur_window_->winId());
+    Tools::raise_window(winId());
+  }
+}
+
+MainWidget::Mode MainWidget::current_mode() const {
+  if (phasing()) {
+    return UNKNOWN;
+  }
+  return target_mode_;
+}
+
+MainWidget::Mode MainWidget::target_mode() const { return target_mode_; }
+
+void MainWidget::check_geometry() {
+  if (!phasing()) {
+    return;
+  }
+  if (phase_ >= phase_steps_) {
+    phase_ = -1;
+    geometry_diff_ = QRect(0, 0, 0, 0);
+    return;
+  }
+  double x = (geometry().x() + geometry_diff_.x());
+  double y = (geometry().y() + geometry_diff_.y());
+  double w = (geometry().width() + geometry_diff_.width());
+  double h = (geometry().height() + geometry_diff_.height());
+  move(static_cast<int>(x), static_cast<int>(y));
+  setFixedSize(static_cast<int>(w), static_cast<int>(h));
+  ++phase_;
+}
+
+void MainWidget::change_mode(MainWidget::Mode mode) {
+  if (mode == current_mode()) {
+    return;
+  }
+  target_mode_ = mode;
+
+  if (target_mode() != TIME) {
+    set_to_page(mode);
+  }
+
+  begin_phase();
+}
+
+bool MainWidget::phasing() const { return phase_ >= 0; }
+
+void MainWidget::set_to_page(MainWidget::Mode mode) {
+  if (!stack_widget_) {
+    return;
+  }
+  int index = 0;
+  if (mode == TIME) {
+    index = 0;
+  } else if (mode == CMD) {
+    index = 1;
+  } else if (mode == LOCK) {
+    index = 2;
+  }
+  int page_count = stack_widget_->count();
+  if (index < 0 || index > page_count - 1) {
+    return;
+  }
+  stack_widget_->setCurrentIndex(index);
+}
+
+void MainWidget::add_page(QWidget* widget) {
+  QHBoxLayout* main_layout = qobject_cast<QHBoxLayout*>(this->layout());
+  if (!main_layout) {
+    main_layout = new QHBoxLayout(this);
+    main_layout->setSpacing(0);
+    main_layout->setContentsMargins(0, 0, 0, 0);
+    setLayout(main_layout);
+  }
+
+  if (!stack_widget_) {
+    stack_widget_ = new QStackedWidget(this);
+    main_layout->addWidget(stack_widget_);
+  }
+
+  if (widget) {
+    QWidget* page_widget = new QWidget(this);
+    QHBoxLayout* page_widget_layout = new QHBoxLayout(page_widget);
+    page_widget_layout->setContentsMargins(0, 0, 0, 0);
+    page_widget_layout->setSpacing(0);
+    page_widget->setLayout(page_widget_layout);
+    page_widget_layout->addWidget(widget);
+    stack_widget_->addWidget(page_widget);
+  }
+}
+
+void MainWidget::begin_phase() {
+  QSize desk_size = Tools::desktop_size();
+
+  if (TIME == target_mode_) {
+    target_geometry_ = QRectF(desk_size.width() - 370, 0, 370, 58);
+  } else if (CMD == target_mode_) {
+    const QSizeF k_size{1125, 730};
+    target_geometry_ = QRectF((desk_size.width() - k_size.width()) / 2,
+                              (desk_size.height() - k_size.height()) / 2,
+                              k_size.width(), k_size.height());
+  } else if (LOCK == target_mode_) {
+    target_geometry_ = QRectF(QPointF(0, 0), desk_size);
+  } else {
+    target_geometry_ = QRectF(0, 0, 0, 0);
+  }
+
+  phase_steps_ = 5;
+
+  if (LOCK == target_mode_) {
+    phase_steps_ = 1;
+  }
+
+  phase_ = 0;
+  double diff_x = (target_geometry_.x() - geometry().x()) / phase_steps_;
+  double diff_y = (target_geometry_.y() - geometry().y()) / phase_steps_;
+  double diff_w =
+      (target_geometry_.width() - geometry().width()) / phase_steps_;
+  double diff_h =
+      (target_geometry_.height() - geometry().height()) / phase_steps_;
+
+  geometry_diff_ = QRectF(diff_x, diff_y, diff_w, diff_h);
+}

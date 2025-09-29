@@ -4,21 +4,28 @@
 //////////////////////////////////////////////////////////////////////////////
 
 #include <QPointer>
-#include "time_widget/time_widget.h"
+#include "widgets/main_widget.h"
 
 //////////////////////////////////////////////////////////////////////////////
 
-class Hub {
+class Hub : public QObject {
+  Q_OBJECT
  public:
   static Hub* instance();
   void start_app();
 
  private:
-  Hub();
-  ~Hub();
+  void jam_user_input(bool need_unlock_handle);
+  void lock_screen();
+  void handle_unlock_screen();
+  void register_hotkeys();
+  void kill_app();
 
  private:
-  QPointer<TimeWidget> ptr_time_widget_{nullptr};
+  explicit Hub(QObject* parent = nullptr);
+
+ private:
+  MainPanelPtr ptr_main_panel_{nullptr};
 };
 
 //////////////////////////////////////////////////////////////////////////////
