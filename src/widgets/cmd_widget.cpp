@@ -27,8 +27,8 @@ CmdWidget::CmdWidget(QWidget *parent) : QWidget(parent) {
   noise_widget_->move(0, 0);
 
   if (bg_.isNull()) {
-    bg_ = Tools::rounded_shaded_rect_pix(
-        corner_width_, shade_width_, QColor(51, 61, 54, 200), widget_size());
+    bg_ = Tools::rounded_shaded_rect_pix(corner_width_, shade_width_,
+                                         QColor(9, 40, 29, 230), widget_size());
   }
   QHBoxLayout *layout = new QHBoxLayout(this);
   layout->setContentsMargins(corner_width_, corner_width_, corner_width_,

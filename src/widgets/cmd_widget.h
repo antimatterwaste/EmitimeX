@@ -94,6 +94,7 @@ class CmdEditWidget : public QTextEdit {
  private:
   DocumentHighlighter *document_highlighter_{nullptr};
   LineNumberArea *line_number_area_{nullptr};
+  int current_line_number_{0};
 };
 
 //////////////////////////////////////////////////////////////////////////////

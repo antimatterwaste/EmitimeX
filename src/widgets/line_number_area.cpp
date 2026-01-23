@@ -41,16 +41,16 @@ QSize LineNumberArea::sizeHint() const {
 void LineNumberArea::paintEvent(QPaintEvent* event) {
   QPainter painter(this);
 
-  QPixmap pix(event->rect().size());
-  pix.fill(Qt::transparent);
-  {
-    QPainter painter(&pix);
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(QColor(255, 255, 255, 10));
-    painter.drawRoundedRect(pix.rect(), 10, 10);
-  }
+  //  QPixmap pix(event->rect().size());
+  //  pix.fill(Qt::transparent);
+  //  {
+  //    QPainter painter(&pix);
+  //    painter.setPen(Qt::NoPen);
+  //    painter.setBrush(QColor(40, 42, 54, 150));
+  //    painter.drawRoundedRect(pix.rect(), 10, 10);
+  //  }
 
-  painter.drawPixmap(event->rect().topLeft(), pix);
+  //  painter.drawPixmap(event->rect().topLeft(), pix);
 
   auto blockNumber = m_codeEditParent->get_first_visible_block();
   auto block = m_codeEditParent->document()->findBlockByNumber(blockNumber);
@@ -65,8 +65,8 @@ void LineNumberArea::paintEvent(QPaintEvent* event) {
                                            ->blockBoundingRect(block)
                                            .height());
 
-  auto currentLine = QColor(Qt::green);
-  auto otherLines = QColor(Qt::gray);
+  auto currentLine = QColor("#f8f8f2");
+  auto otherLines = QColor("#6272a4");
 
   painter.setFont(m_codeEditParent->font());
 
