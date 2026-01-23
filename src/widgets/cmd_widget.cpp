@@ -1,15 +1,18 @@
 #include "cmd_widget.h"
+#include <QAbstractTextDocumentLayout>
 #include <QApplication>
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QPainter>
 #include <QResizeEvent>
+#include <QScrollBar>
 #include <QTextBlock>
 #include <QTextCursor>
 #include <cmath>
 #include "calculate_engine.h"
 #include "dictionary.h"
 #include "document_highlighter.h"
+#include "line_number_area.h"
 #include "rounded_rect_noise_widget.h"
 #include "utils/tools.h"
 
@@ -245,10 +248,10 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
       "	 background-color: rgba(0, 0, 0, 0);                           "
       "	 color: rgb(248, 249, 249);                                    "
       "	 border: 0px;                                                  "
-      "	 padding-left: 20px;                                           "
+      "	 padding-left: 0px;                                           "
       "	 padding-right: 20px;                                          "
-      "  padding-bottom: 20px;                                         "
-      "	 padding-top: 20px;                                            "
+      "  padding-bottom: 0px;                                         "
+      "	 padding-top: 0px;                                            "
       "}                                                                    "
       "QScrollBar:vertical {                                                "
       "  border: none;                                                      "
@@ -275,6 +278,9 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
       "}                                                                    ");
   setStyleSheet(sheet);
 
+  connect(this, &CmdEditWidget::cursorPositionChanged, this,
+          &CmdEditWidget::update_extract_selection);
+
   QFont font;
   font.setFamily("Courier");
   font.setPointSize(15);
@@ -287,6 +293,43 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
   setTabStopDistance(QFontMetrics(font).width(" ") * 4 /*tab_width*/);
 
   document_highlighter_ = new DocumentHighlighter(document(), this->font());
+
+  line_number_area_ = new LineNumberArea(this);
+  if (verticalScrollBar()) {
+    connect(verticalScrollBar(), &QScrollBar::valueChanged,
+            [this](int) { line_number_area_->update(); });
+  }
+  update_extract_selection();
+}
+
+int CmdEditWidget::get_first_visible_block() {
+  QTextCursor curs = QTextCursor(document());
+  curs.movePosition(QTextCursor::Start);
+  for (int i = 0; i < document()->blockCount(); ++i) {
+    QTextBlock block = curs.block();
+
+    QRect r1 = viewport()->geometry();
+    QRect r2 = document()
+                   ->documentLayout()
+                   ->blockBoundingRect(block)
+                   .translated(viewport()->geometry().x(),
+                               viewport()->geometry().y() -
+                                   verticalScrollBar()->sliderPosition())
+                   .toRect();
+
+    if (r1.intersects(r2)) {
+      return i;
+    }
+
+    curs.movePosition(QTextCursor::NextBlock);
+  }
+
+  return 0;
+}
+
+void CmdEditWidget::paintEvent(QPaintEvent *e) {
+  update_line_number_area(e->rect());
+  QTextEdit::paintEvent(e);
 }
 
 void CmdEditWidget::keyPressEvent(QKeyEvent *e) {
@@ -312,6 +355,35 @@ void CmdEditWidget::keyPressEvent(QKeyEvent *e) {
   } while (0);
 
   QTextEdit::keyPressEvent(e);
+}
+
+void CmdEditWidget::resizeEvent(QResizeEvent *e) {
+  QTextEdit::resizeEvent(e);
+  update_line_geometry();
+}
+
+void CmdEditWidget::update_extract_selection() {
+  QList<QTextEdit::ExtraSelection> extra;
+
+  highlight_current_line(extra);
+  //  highlightParenthesis(extra);
+
+  setExtraSelections(extra);
+}
+
+void CmdEditWidget::highlight_current_line(
+    QList<QTextEdit::ExtraSelection> &extraSelection) {
+  if (!isReadOnly()) {
+    QTextEdit::ExtraSelection selection{};
+
+    selection.format.setBackground(QColor(255, 255, 255, 20));
+    selection.format.setForeground(QBrush());
+    selection.format.setProperty(QTextFormat::FullWidthSelection, true);
+    selection.cursor = textCursor();
+    selection.cursor.clearSelection();
+
+    extraSelection.append(selection);
+  }
 }
 
 QString CmdEditWidget::formated_math_expression(const QString &expression) {
@@ -352,8 +424,34 @@ QString CmdEditWidget::formated_math_expression(const QString &expression) {
   return formatted;
 }
 
+void CmdEditWidget::update_line_geometry() {
+  QRect cr = contentsRect();
+  line_number_area_->setGeometry(QRect(
+      cr.left(), cr.top(), line_number_area_->sizeHint().width(), cr.height()));
+}
+
+void CmdEditWidget::update_line_number_area(const QRect &rect) {
+  if (!line_number_area_) {
+    return;
+  }
+  line_number_area_->update(0, rect.y(), line_number_area_->sizeHint().width(),
+                            rect.height());
+  update_line_geometry();
+
+  if (rect.contains(viewport()->rect())) {
+    update_line_number_area_width(0);
+  }
+}
+
+void CmdEditWidget::update_line_number_area_width(int) {
+  if (!line_number_area_) {
+    return;
+  }
+  setViewportMargins(line_number_area_->sizeHint().width(), 0, 0, 0);
+}
+
 int CmdEditWidget::available_width() {
-  return width() - contentsMargins().left() - contentsMargins().right() - 30;
+  return width() - contentsMargins().left() - contentsMargins().right() - 50;
 }
 
 void CmdEditWidget::handle_cmd() {

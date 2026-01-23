@@ -11,6 +11,7 @@
 class RoundedRectNoiseWidget;
 class CmdEditWidget;
 class DocumentHighlighter;
+class LineNumberArea;
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -63,15 +64,23 @@ class CmdEditWidget : public QTextEdit {
   Q_OBJECT
  public:
   explicit CmdEditWidget(QWidget *parent = nullptr);
+  int get_first_visible_block();
 
  signals:
   void kill_app_signal();
 
  protected:
+  void paintEvent(QPaintEvent *e);
   void keyPressEvent(QKeyEvent *e);
+  void resizeEvent(QResizeEvent *e);
 
  private:
+  void update_extract_selection();
+  void highlight_current_line(QList<QTextEdit::ExtraSelection> &extraSelection);
   QString formated_math_expression(const QString &expression);
+  void update_line_geometry();
+  void update_line_number_area(const QRect &rect);
+  void update_line_number_area_width(int);
   int available_width();
   void delete_line();
   QString get_line_text();
@@ -84,6 +93,7 @@ class CmdEditWidget : public QTextEdit {
 
  private:
   DocumentHighlighter *document_highlighter_{nullptr};
+  LineNumberArea *line_number_area_{nullptr};
 };
 
 //////////////////////////////////////////////////////////////////////////////

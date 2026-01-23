@@ -12,10 +12,11 @@ HEADERS += \
     $$PWD/main_widget.h \
     $$PWD/rounded_rect_noise_widget.h \
     $$PWD/time_widget.h \
-	$$PWD/calculate_engine.h \
-	$$PWD/calculate_expression.h \
-	$$PWD/document_highlighter.h \
-	$$PWD/dictionary.h \
+    $$PWD/calculate_engine.h \
+    $$PWD/calculate_expression.h \
+    $$PWD/document_highlighter.h \
+    $$PWD/dictionary.h \
+    $$PWD/line_number_area.h \
     
 SOURCES += \
     $$PWD/bg_blur_widget.cpp \
@@ -25,10 +26,11 @@ SOURCES += \
     $$PWD/main_widget.cpp \
     $$PWD/rounded_rect_noise_widget.cpp \
     $$PWD/time_widget.cpp \
-	$$PWD/calculate_engine.cpp \
-	$$PWD/calculate_expression.cpp \
-	$$PWD/document_highlighter.cpp \
-	$$PWD/dictionary.cpp \
+    $$PWD/calculate_engine.cpp \
+    $$PWD/calculate_expression.cpp \
+    $$PWD/document_highlighter.cpp \
+    $$PWD/dictionary.cpp \
+    $$PWD/line_number_area.cpp \
 
 INCLUDEPATH += \
     $$PWD/../ \
