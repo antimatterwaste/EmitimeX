@@ -28,7 +28,7 @@ CmdWidget::CmdWidget(QWidget *parent) : QWidget(parent) {
 
   if (bg_.isNull()) {
     bg_ = Tools::rounded_shaded_rect_pix(
-        corner_width_, shade_width_, QColor(51, 61, 54, 200), QSize(1125, 730));
+        corner_width_, shade_width_, QColor(51, 61, 54, 200), widget_size());
   }
   QHBoxLayout *layout = new QHBoxLayout(this);
   layout->setContentsMargins(corner_width_, corner_width_, corner_width_,
@@ -117,7 +117,7 @@ void CmdEditWidget::insert_seperator_line() {
     textCursor().insertText("\n");
   }
   QFontMetrics metrics(font());
-  QString hyphen = "-";
+  QString hyphen = "*";
   int single_hyphen_width = metrics.width(hyphen);
   int amount = available_width() / single_hyphen_width;
   QString str_seperator = "";
@@ -246,23 +246,23 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
   QString sheet = QString(
       "QTextEdit{"
       "	 background-color: rgba(0, 0, 0, 0);                           "
-      "	 color: rgb(248, 249, 249);                                    "
+      "	 color: rgba(248, 249, 249, 150);                                    "
       "	 border: 0px;                                                  "
-      "	 padding-left: 0px;                                           "
+      "	 padding-left: 0px;                                            "
       "	 padding-right: 20px;                                          "
-      "  padding-bottom: 0px;                                         "
-      "	 padding-top: 0px;                                            "
+      "  padding-bottom: 0px;                                          "
+      "	 padding-top: 0px;                                             "
       "}                                                                    "
       "QScrollBar:vertical {                                                "
       "  border: none;                                                      "
       "  background: transparent;                                           "
-      "  width: 6px;                                                        "
+      "  width: 0px;                                                        "
       "}                                                                    "
       "QScrollBar::handle:vertical {                                        "
       "  background-color: rgba(255,255,255,50);                            "
       "  min-height: 30px;                                                  "
       "  border-radius: 3px;                                                "
-      "  width: 6px;                                                        "
+      "  width: px;                                                        "
       "}                                                                    "
       "QScrollBar::add-line:vertical {                                      "
       "  border: none;                                                      "
@@ -284,6 +284,7 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
   QFont font;
   //  font.setFamily("Courier");
   font.setFamily("Fixedsys Excelsior 3.01");
+  //  font.setFamily("jetbrains mono");
   font.setPointSize(15);
   setFont(font);
 
@@ -451,7 +452,7 @@ void CmdEditWidget::update_line_number_area_width(int) {
 }
 
 int CmdEditWidget::available_width() {
-  return width() - contentsMargins().left() - contentsMargins().right() - 100;
+  return width() - contentsMargins().left() - contentsMargins().right() - 150;
 }
 
 void CmdEditWidget::handle_cmd() {

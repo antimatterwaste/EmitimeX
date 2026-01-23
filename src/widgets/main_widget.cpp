@@ -226,7 +226,7 @@ void MainWidget::begin_phase() {
   if (TIME == target_mode_) {
     target_geometry_ = QRectF(desk_size.width() - 370, 0, 370, 58);
   } else if (CMD == target_mode_) {
-    const QSizeF k_size{1125, 730};
+    const QSizeF k_size{CmdWidget::widget_size()};
     target_geometry_ = QRectF((desk_size.width() - k_size.width()) / 2,
                               (desk_size.height() - k_size.height()) / 2,
                               k_size.width(), k_size.height());

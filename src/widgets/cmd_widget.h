@@ -35,8 +35,8 @@ class CmdWidget : public QWidget {
  public:
   explicit CmdWidget(QWidget *parent = nullptr);
   QRegion drag_region(const QPoint &zero_point);
-  inline static int widget_width() { return 1125; }
-  inline static int widget_height() { return 730; }
+  inline static int widget_width() { return 1280; }
+  inline static int widget_height() { return 860; }
   inline static int corner_width() { return 15; }
   inline static int shade_width() { return 8; }
   static QSize widget_size();
