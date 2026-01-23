@@ -71,10 +71,6 @@ class CmdEditWidget : public QTextEdit {
   void keyPressEvent(QKeyEvent *e);
 
  private:
-  void select_all();
-  void clear();
-  void reset_cursor_format();
-  QString help_html();
   QString formated_math_expression(const QString &expression);
   int available_width();
   void delete_line();

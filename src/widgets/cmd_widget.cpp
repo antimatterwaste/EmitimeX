@@ -287,30 +287,11 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
   setTabStopDistance(QFontMetrics(font).width(" ") * 4 /*tab_width*/);
 
   document_highlighter_ = new DocumentHighlighter(document(), this->font());
-
-  textCursor().insertHtml(help_html());
-  textCursor().insertText("\n");
-  reset_cursor_format();
 }
 
 void CmdEditWidget::keyPressEvent(QKeyEvent *e) {
   Qt::KeyboardModifiers modifiers = e->modifiers();
   int key = e->key();
-  if (modifiers == Qt::ControlModifier && key == Qt::Key_A) {
-    select_all();
-    return;
-  }
-
-  if (textCursor().blockNumber() == 0 && key != Qt::Key_Escape) {
-    return;
-  }
-  if (textCursor().blockNumber() == 1 && get_line_text().isEmpty() &&
-      (key == Qt::Key_Backspace || key == Qt::Key_Delete || key == Qt::Key_Up ||
-       key == Qt::Key_Left)) {
-    reset_cursor_format();
-    return;
-  }
-
   do {
     // 清屏;
     if (modifiers == Qt::ControlModifier && key == Qt::Key_L) {
@@ -331,73 +312,6 @@ void CmdEditWidget::keyPressEvent(QKeyEvent *e) {
   } while (0);
 
   QTextEdit::keyPressEvent(e);
-}
-
-void CmdEditWidget::select_all() {
-  QTextDocument *doc = document();
-  if (!doc) return;  // 空文档防护
-
-  // 1. 获取 blockNumber=1 的文本块
-  QTextBlock block = doc->findBlockByNumber(1);
-  if (!block.isValid()) {  // 检查块是否有效（避免越界）
-    return;
-  }
-
-  // 2. 创建光标并设置选中范围
-  QTextCursor cursor(doc);
-  // 将光标移到 blockNumber=1 的起始位置
-  cursor.setPosition(block.position());
-  // 将光标扩展到文档末尾
-  cursor.movePosition(QTextCursor::End, QTextCursor::KeepAnchor);
-
-  // 3. 将选中的光标应用到文本编辑框
-  setTextCursor(cursor);
-}
-
-void CmdEditWidget::clear() {
-  QTextEdit::clear();
-  textCursor().insertHtml(help_html());
-  textCursor().insertText("\n");
-  reset_cursor_format();
-}
-
-void CmdEditWidget::reset_cursor_format() {
-  QTextCursor cursor = textCursor();
-  cursor.setCharFormat(QTextCharFormat());
-  setTextCursor(cursor);
-}
-
-QString CmdEditWidget::help_html() {
-  QString text =
-      "------------------------------------------------------------------------"
-      "-------------<br>"
-      //      "&nbsp;&nbsp;&nbsp;&nbsp;[Cmd]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&"
-      //      "nbsp;&"
-      //      "nbsp;&"
-      //      "nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&"
-      //      "nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Key&nbsp;Binding]<br>"
-      "&nbsp;&nbsp;&nbsp;&nbsp;<font color=\"#24A17F\" "
-      "style=\"background-color:#00000000\">#k</"
-      "font>&nbsp;---&nbsp;Kill&nbsp;app&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&"
-      "nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font "
-      "color=\"#24A17F\" "
-      "style=\"background-color:#00000000\">sihft+alt+m</"
-      "font>&nbsp;---&nbsp;Cmd&nbsp;panel<br>"
-      "&nbsp;&nbsp;&nbsp;&nbsp;<font color=\"#24A17F\" "
-      "style=\"background-color:#00000000\">#d</"
-      "font>&nbsp;---&nbsp;Dictionary&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
-      "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=\"#24A17F\" "
-      "style=\"background-color:#00000000\">sihft+f1</"
-      "font>&nbsp;---&nbsp;Lock&nbsp;screen<br>"
-      "&nbsp;&nbsp;&nbsp;&nbsp;<font color=\"#24A17F\" "
-      "style=\"background-color:#00000000\">#k</"
-      "font>&nbsp;---&nbsp;Calculator&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
-      "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=\"#24A17F\" "
-      "style=\"background-color:#00000000\">sihft+f4</"
-      "font>&nbsp;---&nbsp;Jam&nbsp;input<br>"
-      "------------------------------------------------------------------------"
-      "-------------";
-  return text;
 }
 
 QString CmdEditWidget::formated_math_expression(const QString &expression) {
