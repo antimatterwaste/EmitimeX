@@ -111,7 +111,7 @@ QPixmap TimeWidget::frame() {
   }
 
   // noise;
-  if (1) {
+  if (0) {
     QPainter painter(&pix);
     Tools::config_painter(painter);
     painter.setPen(Qt::NoPen);

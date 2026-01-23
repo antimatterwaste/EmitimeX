@@ -39,9 +39,9 @@ class TimeWidget : public QWidget {
   QList<QPixmap> noise_pix_;
   QString text_font_{"digital-7 mono"};
 
-  QColor main_color{45, 200, 144};
+  QColor main_color{45, 255, 144};
   QColor color_1{main_color};
-  QColor color_2{main_color.red(), main_color.green(), main_color.blue(), 200};
+  QColor color_2{main_color.red(), main_color.green(), main_color.blue(), 220};
   QColor color_3{main_color.red(), main_color.green(), main_color.blue(), 150};
   QColor color_4{main_color.red(), main_color.green(), main_color.blue(), 40};
 
