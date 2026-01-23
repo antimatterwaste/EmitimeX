@@ -282,7 +282,8 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
           &CmdEditWidget::update_extract_selection);
 
   QFont font;
-  font.setFamily("Courier");
+  //  font.setFamily("Courier");
+  font.setFamily("Fixedsys Excelsior 3.01");
   font.setPointSize(15);
   setFont(font);
 
@@ -366,7 +367,6 @@ void CmdEditWidget::update_extract_selection() {
   QList<QTextEdit::ExtraSelection> extra;
 
   highlight_current_line(extra);
-  //  highlightParenthesis(extra);
 
   setExtraSelections(extra);
 }
@@ -451,7 +451,7 @@ void CmdEditWidget::update_line_number_area_width(int) {
 }
 
 int CmdEditWidget::available_width() {
-  return width() - contentsMargins().left() - contentsMargins().right() - 50;
+  return width() - contentsMargins().left() - contentsMargins().right() - 100;
 }
 
 void CmdEditWidget::handle_cmd() {
