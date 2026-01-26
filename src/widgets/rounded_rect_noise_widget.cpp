@@ -98,7 +98,7 @@ NoisePixResource::NoisePixResource(QObject *parent) : QObject(parent) {
 
 void NoisePixResource::do_init_resource() {
   for (int i = 0; i < 100; ++i) {
-    QPixmap pix = Tools::get_noise_pix(Tools::desktop_size(), 2, 30);
+    QPixmap pix = Tools::get_noise_pix(Tools::desktop_size(), 1, 80);
     emit generated_one_pix(pix);
   }
 }

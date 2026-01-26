@@ -32,6 +32,7 @@ class MainWidget : public QWidget {
     NAH = 5,
   };
   explicit MainWidget(QWidget* parent = nullptr);
+  ~MainWidget();
   void start();
   void change_mode(Mode current_mode);
 
@@ -54,6 +55,7 @@ class MainWidget : public QWidget {
   void page_react();
   void add_page(Mode mode, QWidget* widget);
   void begin_phase();
+  void handle_cmd_widget_toggle_bg();
 
  private:
   Mode target_mode_{TIME};
@@ -70,6 +72,7 @@ class MainWidget : public QWidget {
   QStackedWidget* stack_widget_{nullptr};
   BlurWindow* blur_window_{nullptr};
   QMap<Mode, int> mode_index_map_;
+  bool show_blur_window_{false};
 };
 typedef QPointer<MainWidget> MainPanelPtr;
 

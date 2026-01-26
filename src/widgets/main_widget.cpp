@@ -18,6 +18,12 @@
 
 MainWidget::MainWidget(QWidget* parent) : QWidget(parent) { init(); }
 
+MainWidget::~MainWidget() {
+  if (blur_window_) {
+    blur_window_->deleteLater();
+  }
+}
+
 void MainWidget::init() {
   setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
   setAttribute(Qt::WA_TranslucentBackground);
@@ -28,6 +34,8 @@ void MainWidget::init() {
   cmd_widget_ = new CmdWidget(this);
   connect(cmd_widget_, &CmdWidget::kill_app_signal, this,
           &MainWidget::kill_app_signal);
+  connect(cmd_widget_, &CmdWidget::toggle_background_blur, this,
+          &MainWidget::handle_cmd_widget_toggle_bg);
   add_page(CMD, cmd_widget_);
 
   lock_widget_ = new LockWidget(this);
@@ -88,7 +96,7 @@ void MainWidget::timerEvent(QTimerEvent* event) {
       blur_window_ = new BlurWindow(nullptr);
       blur_window_->setFixedSize(CmdWidget::none_shade_size());
     }
-    if (!blur_window_->isVisible()) {
+    if (!blur_window_->isVisible() && show_blur_window_) {
       QPoint move_pos{CmdWidget::shade_width() + x(),
                       CmdWidget::shade_width() + y()};
       blur_window_->move(move_pos);
@@ -96,6 +104,9 @@ void MainWidget::timerEvent(QTimerEvent* event) {
       Tools::raise_window(blur_window_->winId());
     }
   } while (0);
+  if (current_mode() == CALENDAR && !hasFocus()) {
+    activateWindow();
+  }
 
   if (current_mode() != CMD && blur_window_ && blur_window_->isVisible()) {
     blur_window_->hide();
@@ -113,6 +124,8 @@ void MainWidget::timerEvent(QTimerEvent* event) {
   if (phasing()) {
     check_geometry();
   }
+
+  Tools::raise_window(winId());
 }
 
 void MainWidget::keyPressEvent(QKeyEvent* event) {
@@ -173,6 +186,9 @@ void MainWidget::change_mode(MainWidget::Mode mode) {
 
   if (target_mode() != TIME) {
     set_to_page(mode);
+  }
+  if (target_mode() == CMD) {
+    show_blur_window_ = true;
   }
 
   begin_phase();
@@ -259,4 +275,12 @@ void MainWidget::begin_phase() {
       (target_geometry_.height() - geometry().height()) / phase_steps_;
 
   geometry_diff_ = QRectF(diff_x, diff_y, diff_w, diff_h);
+}
+
+void MainWidget::handle_cmd_widget_toggle_bg() {
+  if (!blur_window_) {
+    return;
+  }
+  show_blur_window_ = !show_blur_window_;
+  blur_window_->setVisible(show_blur_window_);
 }

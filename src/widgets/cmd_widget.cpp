@@ -41,6 +41,8 @@ CmdWidget::CmdWidget(QWidget *parent) : QWidget(parent) {
   edit_widget_ = new CmdEditWidget(this);
   connect(edit_widget_, &CmdEditWidget::kill_app_signal, this,
           &CmdWidget::kill_app_signal);
+  connect(edit_widget_, &CmdEditWidget::toggle_background_signal, this,
+          &CmdWidget::toggle_background);
   layout->addWidget(edit_widget_);
 }
 
@@ -87,6 +89,23 @@ void CmdWidget::showEvent(QShowEvent *event) {
   if (edit_widget_) {
     edit_widget_->setFocus();
   }
+  if (!blur_bg_) {
+    toggle_background();
+  }
+}
+
+void CmdWidget::toggle_background() {
+  blur_bg_ = !blur_bg_;
+  if (blur_bg_) {
+    bg_ = Tools::rounded_shaded_rect_pix(corner_width_, shade_width_,
+                                         QColor(9, 40, 29, 230),
+                                         QColor(Qt::black), widget_size());
+  } else {
+    bg_ = Tools::rounded_shaded_rect_pix(
+        corner_width_, shade_width_, Qt::transparent, Qt::black, widget_size());
+  }
+  update();
+  emit toggle_background_blur();
 }
 
 void CmdEditWidget::delete_line() {
@@ -248,7 +267,7 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
   QString sheet = QString(
       "QTextEdit{"
       "	 background-color: rgba(0, 0, 0, 0);                           "
-      "	 color: rgba(248, 249, 249, 150);                                    "
+      "	 color: rgba(45, 255, 144, 255);                                    "
       "	 border: 0px;                                                  "
       "	 padding-left: 0px;                                            "
       "	 padding-right: 20px;                                          "
@@ -354,6 +373,11 @@ void CmdEditWidget::keyPressEvent(QKeyEvent *e) {
     // 处理命令;
     if (key == Qt::Key_Return) {
       handle_cmd();
+      break;
+    }
+    // toggle背景;
+    if (modifiers == Qt::ControlModifier && key == Qt::Key_Tab) {
+      emit toggle_background_signal();
       break;
     }
   } while (0);

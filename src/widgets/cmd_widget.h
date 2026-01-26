@@ -44,6 +44,7 @@ class CmdWidget : public QWidget {
 
  signals:
   void kill_app_signal();
+  void toggle_background_blur();
 
  protected:
   void paintEvent(QPaintEvent *event);
@@ -51,11 +52,15 @@ class CmdWidget : public QWidget {
   void showEvent(QShowEvent *event);
 
  private:
+  void toggle_background();
+
+ private:
   QPixmap bg_;
   CmdEditWidget *edit_widget_{nullptr};
   RoundedRectNoiseWidget *noise_widget_{nullptr};
   int corner_width_{0};
   int shade_width_{0};
+  bool blur_bg_{true};
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -68,6 +73,7 @@ class CmdEditWidget : public QTextEdit {
 
  signals:
   void kill_app_signal();
+  void toggle_background_signal();
 
  protected:
   void paintEvent(QPaintEvent *e);
