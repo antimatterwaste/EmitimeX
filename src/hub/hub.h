@@ -16,7 +16,8 @@ class Hub : public QObject {
 
  private:
   void jam_user_input(bool need_unlock_handle);
-  void lock_screen();
+  void black_screen();
+  void jam_screen();
   void handle_unlock_screen();
   void register_hotkeys();
   void kill_app();

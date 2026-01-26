@@ -7,10 +7,39 @@
 #include <QDebug>
 #include <QSettings>
 #include <QString>
+#include <QUuid>
 #include <functional>
 #include <vector>
 
 //////////////////////////////////////////////////////////////////////////////
+
+extern QMap<QString, std::function<void()>> g_user_input_cb_list;
+
+QString register_user_input_cb(std::function<void()> cb) {
+  if (!cb) {
+    return "";
+  }
+  QString uuid = QUuid::createUuid().toString();
+  g_user_input_cb_list.insert(uuid, cb);
+  return uuid;
+}
+
+void unregister_user_input_cb(const QString& uuid) {
+  if (g_user_input_cb_list.contains(uuid)) {
+    return;
+  }
+  g_user_input_cb_list.remove(uuid);
+}
+
+void user_input_cb() {
+  QMap<QString, std::function<void()>>::iterator iter =
+      g_user_input_cb_list.begin();
+  for (; iter != g_user_input_cb_list.end(); ++iter) {
+    if (iter.value()) {
+      iter.value()();
+    }
+  }
+}
 
 typedef std::function<void()> UnsetHookCallback;
 
@@ -77,6 +106,7 @@ LRESULT CALLBACK KeyBoardProc(int code, WPARAM wParam, LPARAM lParam) {
         }
       }
     }
+    user_input_cb();
   }
   return 1;
 }

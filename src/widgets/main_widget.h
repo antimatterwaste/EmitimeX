@@ -15,6 +15,7 @@ class CmdWidget;
 class LockWidget;
 class BlurWindow;
 class CalendarWidget;
+class NahWidget;
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -28,6 +29,7 @@ class MainWidget : public QWidget {
     CMD = 2,
     LOCK = 3,
     CALENDAR = 4,
+    NAH = 5,
   };
   explicit MainWidget(QWidget* parent = nullptr);
   void start();
@@ -59,6 +61,7 @@ class MainWidget : public QWidget {
   CmdWidget* cmd_widget_{nullptr};
   LockWidget* lock_widget_{nullptr};
   CalendarWidget* calendar_widget_{nullptr};
+  NahWidget* nah_widget_{nullptr};
   QRectF current_geometry_;
   QRectF target_geometry_;
   QRectF geometry_diff_{0, 0, 0, 0};
