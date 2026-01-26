@@ -13,6 +13,7 @@ SOURCES += \
     $$PWD/tools.cpp \
     $$PWD/system_usage.cpp \
     $$PWD/drag_move.cpp\
+    $$PWD/hook.cpp \
 
 LIBS += \
     -L C:/Boost/lib/ \

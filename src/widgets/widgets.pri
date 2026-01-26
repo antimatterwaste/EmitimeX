@@ -19,6 +19,7 @@ HEADERS += \
     $$PWD/line_number_area.h \
     $$PWD/calendar_widget.h \
     $$PWD/click_label.h \
+    $$PWD/nah_widget.h \
     
 SOURCES += \
     $$PWD/bg_blur_widget.cpp \
@@ -35,9 +36,11 @@ SOURCES += \
     $$PWD/line_number_area.cpp \
     $$PWD/calendar_widget.cpp \
     $$PWD/click_label.cpp \
+    $$PWD/nah_widget.cpp \
 
 INCLUDEPATH += \
     $$PWD/../ \
+
 
 
 

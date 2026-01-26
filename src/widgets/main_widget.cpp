@@ -10,6 +10,7 @@
 #include "calendar_widget.h"
 #include "cmd_widget.h"
 #include "lock_widget.h"
+#include "nah_widget.h"
 #include "rounded_rect_noise_widget.h"
 #include "time_widget.h"
 #include "utils/drag_move.h"
@@ -34,6 +35,9 @@ void MainWidget::init() {
 
   calendar_widget_ = new CalendarWidget(this);
   add_page(CALENDAR, calendar_widget_);
+
+  nah_widget_ = new NahWidget(this);
+  add_page(NAH, nah_widget_);
 
   QSize desktop_size = Tools::desktop_size();
 
@@ -234,6 +238,8 @@ void MainWidget::begin_phase() {
         QRectF((desk_size.width() - calendar_widget_->width()) / 2,
                (desk_size.height() - calendar_widget_->height()) / 2,
                calendar_widget_->width(), calendar_widget_->height());
+  } else if (NAH == target_mode_ && nah_widget_) {
+    target_geometry_ = QRectF(QPoint(0, 0), Tools::desktop_size());
   } else {
     target_geometry_ = QRectF(0, 0, 0, 0);
   }

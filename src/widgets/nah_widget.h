@@ -1,0 +1,38 @@
+#ifndef NAH_WIDGET_
+#define NAH_WIDGET_
+
+//////////////////////////////////////////////////////////////////////////////
+
+#include <QWidget>
+
+//////////////////////////////////////////////////////////////////////////////
+
+class QTimer;
+
+//////////////////////////////////////////////////////////////////////////////
+
+class NahWidget : public QWidget {
+  Q_OBJECT
+
+ public:
+  explicit NahWidget(QWidget* parent = nullptr);
+  ~NahWidget();
+  void trigger();
+
+ protected:
+  void paintEvent(QPaintEvent* event);
+
+ private:
+  void handle_trigger_timer_timeout();
+
+ private:
+  QString user_input_cb_uuid_{""};
+  int trigger_step_{0};
+  const int trigger_total_steps_{5};
+  QTimer* trigger_timer_{nullptr};
+  bool trigger_{false};
+};
+
+//////////////////////////////////////////////////////////////////////////////
+
+#endif  // NAH_WIDGET_

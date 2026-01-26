@@ -33,9 +33,16 @@ void Hub::jam_user_input(bool need_unlock_handle) {
   }
 }
 
-void Hub::lock_screen() {
+void Hub::black_screen() {
   if (ptr_main_panel_) {
     ptr_main_panel_->change_mode(MainWidget::LOCK);
+  }
+  jam_user_input(true);
+}
+
+void Hub::jam_screen() {
+  if (ptr_main_panel_) {
+    ptr_main_panel_->change_mode(MainWidget::NAH);
   }
   jam_user_input(true);
 }
@@ -47,10 +54,10 @@ void Hub::handle_unlock_screen() {
 }
 
 void Hub::register_hotkeys() {
+  HotkeyManager::instance()->register_hotkey("shift+f4",
+                                             std::bind(&Hub::jam_screen, this));
   HotkeyManager::instance()->register_hotkey(
-      "shift+f4", std::bind(&Hub::jam_user_input, this, false));
-  HotkeyManager::instance()->register_hotkey(
-      "shift+f1", std::bind(&Hub::lock_screen, this));
+      "shift+f1", std::bind(&Hub::black_screen, this));
   HotkeyManager::instance()->register_hotkey("shift+alt+m", [&]() {
     if (ptr_main_panel_) ptr_main_panel_->change_mode(MainWidget::CMD);
   });
