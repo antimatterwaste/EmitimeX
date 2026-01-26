@@ -26,16 +26,21 @@ void NahWidget::trigger() {
             &NahWidget::handle_trigger_timer_timeout);
   }
   if (!trigger_timer_->isActive()) {
-    trigger_timer_->start(32);
+    trigger_timer_->start(16);
   }
+  trigger_ = true;
   update();
 }
 
 void NahWidget::paintEvent(QPaintEvent *event) {
   (void)event;
-  if (trigger_step_ <= 0) {
-    return;
-  }
+  //  if (trigger_step_ <= 0) {
+  //    return;
+  //  }
+  //  if (!trigger_) {
+  //    return;
+  //  }
+  //  trigger_ = false;
   int alpha = 255 - static_cast<double>(trigger_total_steps_ - trigger_step_) /
                         trigger_total_steps_ * 255;
   QColor pen_color = QColor(255, 0, 0, alpha);
@@ -43,12 +48,13 @@ void NahWidget::paintEvent(QPaintEvent *event) {
   painter.setRenderHint(QPainter::Antialiasing);
   painter.setBrush(Qt::NoBrush);
   painter.setPen(pen_color);
+  //  painter.setPen(Qt::red);
   QFont font;
   font.setBold(true);
   font.setPixelSize(300);
   font.setFamily("Microsoft Yahei");
   painter.setFont(font);
-  painter.drawText(rect(), Qt::AlignCenter, "NAH");
+  painter.drawText(rect(), Qt::AlignCenter, "LOCKED");
 }
 
 void NahWidget::handle_trigger_timer_timeout() {
@@ -60,5 +66,9 @@ void NahWidget::handle_trigger_timer_timeout() {
       trigger_timer_->stop();
     }
   }
+  //  trigger_ = false;
+  //  if (trigger_timer_->isActive()) {
+  //    trigger_timer_->stop();
+  //  }
   update();
 }
