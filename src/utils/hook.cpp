@@ -66,6 +66,9 @@ LRESULT KeyBoardProc(int code, WPARAM wParam, LPARAM lParam) {
           }
         }
       }
+    }
+    if (wParam == WM_LBUTTONDOWN || wParam == WM_RBUTTONDOWN ||
+        wParam == WM_MBUTTONDOWN || wParam == WM_KEYDOWN) {
       user_input_cb();
     }
   }

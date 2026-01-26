@@ -194,6 +194,12 @@ void MainWidget::change_mode(MainWidget::Mode mode) {
   begin_phase();
 }
 
+void MainWidget::handle_unlock() {
+  if (current_mode() == NAH && nah_widget_) {
+    nah_widget_->handle_unlock();
+  }
+}
+
 bool MainWidget::phasing() const { return phase_ >= 0; }
 
 void MainWidget::set_to_page(MainWidget::Mode mode) {

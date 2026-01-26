@@ -35,6 +35,7 @@ class MainWidget : public QWidget {
   ~MainWidget();
   void start();
   void change_mode(Mode current_mode);
+  void handle_unlock();
 
  signals:
   void kill_app_signal();

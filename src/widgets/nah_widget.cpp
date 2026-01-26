@@ -31,8 +31,16 @@ void NahWidget::trigger() {
   update();
 }
 
+void NahWidget::handle_unlock() {
+  locked_ = false;
+  update();
+}
+
 void NahWidget::paintEvent(QPaintEvent *event) {
   (void)event;
+  if (!locked_) {
+    return;
+  }
   int alpha = static_cast<int>(
       255 - static_cast<double>(trigger_total_steps_ - trigger_step_) /
                 trigger_total_steps_ * 255);
@@ -47,6 +55,11 @@ void NahWidget::paintEvent(QPaintEvent *event) {
   font.setFamily("Microsoft Yahei");
   painter.setFont(font);
   painter.drawText(rect(), Qt::AlignCenter, "LOCKED");
+}
+
+void NahWidget::showEvent(QShowEvent *event) {
+  Q_UNUSED(event)
+  locked_ = true;
 }
 
 void NahWidget::handle_trigger_timer_timeout() {
