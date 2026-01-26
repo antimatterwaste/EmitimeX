@@ -34,15 +34,9 @@ void NahWidget::trigger() {
 
 void NahWidget::paintEvent(QPaintEvent *event) {
   (void)event;
-  //  if (trigger_step_ <= 0) {
-  //    return;
-  //  }
-  //  if (!trigger_) {
-  //    return;
-  //  }
-  //  trigger_ = false;
-  int alpha = 255 - static_cast<double>(trigger_total_steps_ - trigger_step_) /
-                        trigger_total_steps_ * 255;
+  int alpha = static_cast<int>(
+      255 - static_cast<double>(trigger_total_steps_ - trigger_step_) /
+                trigger_total_steps_ * 255);
   QColor pen_color = QColor(255, 0, 0, alpha);
   QPainter painter(this);
   painter.setRenderHint(QPainter::Antialiasing);
@@ -66,9 +60,5 @@ void NahWidget::handle_trigger_timer_timeout() {
       trigger_timer_->stop();
     }
   }
-  //  trigger_ = false;
-  //  if (trigger_timer_->isActive()) {
-  //    trigger_timer_->stop();
-  //  }
   update();
 }
