@@ -66,8 +66,8 @@ LRESULT KeyBoardProc(int code, WPARAM wParam, LPARAM lParam) {
           }
         }
       }
+      user_input_cb();
     }
-    user_input_cb();
   }
   return 1;
 }

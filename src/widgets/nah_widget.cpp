@@ -42,7 +42,6 @@ void NahWidget::paintEvent(QPaintEvent *event) {
   painter.setRenderHint(QPainter::Antialiasing);
   painter.setBrush(Qt::NoBrush);
   painter.setPen(pen_color);
-  //  painter.setPen(Qt::red);
   QFont font;
   font.setBold(true);
   font.setPixelSize(300);
