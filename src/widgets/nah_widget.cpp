@@ -7,7 +7,6 @@
 //////////////////////////////////////////////////////////////////////////////
 
 NahWidget::NahWidget(QWidget *parent) : QWidget(parent) {
-  setFixedSize(Tools::desktop_size());
   user_input_cb_uuid_ =
       register_user_input_cb(std::bind(&NahWidget::trigger, this));
 }
@@ -44,7 +43,7 @@ void NahWidget::paintEvent(QPaintEvent *event) {
   painter.setPen(pen_color);
   QFont font;
   font.setBold(true);
-  font.setPixelSize(300);
+  font.setPixelSize(height() / 3);
   font.setFamily("Microsoft Yahei");
   painter.setFont(font);
   painter.drawText(rect(), Qt::AlignCenter, "LOCKED");

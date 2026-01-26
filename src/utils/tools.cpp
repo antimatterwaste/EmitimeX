@@ -161,7 +161,7 @@ QPixmap pure_color_pix(const QSize &size, const QColor &color) {
 
 void raise_window(WId window_id) {
   ::SetWindowPos(HWND(window_id), HWND_TOPMOST, 0 /*x*/, 0 /*y*/, 0 /*cx*/,
-                 0 /*cy*/, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+                 0 /*cy*/, SWP_NOMOVE | SWP_NOSIZE);
 }
 
 void move_cursor(const QPoint &global_pos) { QCursor::setPos(global_pos); }
