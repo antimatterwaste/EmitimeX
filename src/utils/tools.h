@@ -13,7 +13,8 @@ QSize desktop_size();
 QPixmap pure_color_pix(const QSize& size, const QColor& color);
 QPixmap get_noise_pix(const QSize& size, int noise_width, int rgba_max);
 QPixmap rounded_shaded_rect_pix(int corner_width, int shade_width,
-                                const QBrush& brush, const QSize& size);
+                                const QBrush& brush, const QColor& shade_color,
+                                const QSize& size);
 void move_cursor(const QPoint& global_pos);
 int random_int(int min, int max);
 QPainterPath get_rounded_rect_path(const QRectF& rect, int radius);

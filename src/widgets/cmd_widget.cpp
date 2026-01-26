@@ -20,7 +20,7 @@
 
 CmdWidget::CmdWidget(QWidget *parent) : QWidget(parent) {
   corner_width_ = 15;
-  shade_width_ = 8;
+  shade_width_ = 7;
 
   noise_widget_ = new RoundedRectNoiseWidget(this);
   noise_widget_->set_radius(corner_width_);
@@ -29,7 +29,8 @@ CmdWidget::CmdWidget(QWidget *parent) : QWidget(parent) {
 
   if (bg_.isNull()) {
     bg_ = Tools::rounded_shaded_rect_pix(corner_width_, shade_width_,
-                                         QColor(9, 40, 29, 230), widget_size());
+                                         QColor(9, 40, 29, 230),
+                                         QColor(Qt::black), widget_size());
   }
   QHBoxLayout *layout = new QHBoxLayout(this);
   layout->setContentsMargins(corner_width_, corner_width_, corner_width_,

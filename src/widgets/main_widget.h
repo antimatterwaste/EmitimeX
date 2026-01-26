@@ -3,6 +3,7 @@
 
 //////////////////////////////////////////////////////////////////////////////
 
+#include <QMap>
 #include <QPointer>
 #include <QWidget>
 
@@ -13,6 +14,7 @@ class TimeWidget;
 class CmdWidget;
 class LockWidget;
 class BlurWindow;
+class CalendarWidget;
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -25,6 +27,7 @@ class MainWidget : public QWidget {
     TIME = 1,
     CMD = 2,
     LOCK = 3,
+    CALENDAR = 4,
   };
   explicit MainWidget(QWidget* parent = nullptr);
   void start();
@@ -47,7 +50,7 @@ class MainWidget : public QWidget {
   bool phasing() const;
   void set_to_page(Mode current_mode);
   void page_react();
-  void add_page(QWidget* widget);
+  void add_page(Mode mode, QWidget* widget);
   void begin_phase();
 
  private:
@@ -55,6 +58,7 @@ class MainWidget : public QWidget {
   TimeWidget* ptr_time_framer_{nullptr};
   CmdWidget* cmd_widget_{nullptr};
   LockWidget* lock_widget_{nullptr};
+  CalendarWidget* calendar_widget_{nullptr};
   QRectF current_geometry_;
   QRectF target_geometry_;
   QRectF geometry_diff_{0, 0, 0, 0};
@@ -62,6 +66,7 @@ class MainWidget : public QWidget {
   int phase_steps_{0};
   QStackedWidget* stack_widget_{nullptr};
   BlurWindow* blur_window_{nullptr};
+  QMap<Mode, int> mode_index_map_;
 };
 typedef QPointer<MainWidget> MainPanelPtr;
 

@@ -48,8 +48,8 @@ void LockWidget::handle_timer_timeout() {
 
 void LockWidget::black_screen() {
   if (pix_.isNull()) {
-    pix_ =
-        Tools::rounded_shaded_rect_pix(0, 0, Qt::black, Tools::desktop_size());
+    pix_ = Tools::rounded_shaded_rect_pix(0, 0, Qt::black, Qt::black,
+                                          Tools::desktop_size());
   }
   update();
 }

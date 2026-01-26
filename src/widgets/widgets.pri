@@ -17,6 +17,8 @@ HEADERS += \
     $$PWD/document_highlighter.h \
     $$PWD/dictionary.h \
     $$PWD/line_number_area.h \
+    $$PWD/calendar_widget.h \
+    $$PWD/click_label.h \
     
 SOURCES += \
     $$PWD/bg_blur_widget.cpp \
@@ -31,6 +33,8 @@ SOURCES += \
     $$PWD/document_highlighter.cpp \
     $$PWD/dictionary.cpp \
     $$PWD/line_number_area.cpp \
+    $$PWD/calendar_widget.cpp \
+    $$PWD/click_label.cpp \
 
 INCLUDEPATH += \
     $$PWD/../ \

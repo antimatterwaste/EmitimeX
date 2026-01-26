@@ -107,7 +107,8 @@ void config_painter(QPainter &painter) {
 }
 
 QPixmap rounded_shaded_rect_pix(int corner_width, int shade_width,
-                                const QBrush &brush, const QSize &size) {
+                                const QBrush &brush, const QColor &shade_color,
+                                const QSize &size) {
   if (size.isNull() || !size.isValid()) {
     return QPixmap();
   }
@@ -131,7 +132,8 @@ QPixmap rounded_shaded_rect_pix(int corner_width, int shade_width,
     if (alpha > 255) {
       alpha = 255;
     }
-    QColor color(30, 40, 50, alpha);
+    QColor color(shade_color);
+    color.setAlpha(alpha);
     QPen pen;
     pen.setWidthF(1.5);
     pen.setColor(color);

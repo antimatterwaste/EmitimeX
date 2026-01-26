@@ -51,6 +51,12 @@ void Hub::register_hotkeys() {
       "shift+f4", std::bind(&Hub::jam_user_input, this, false));
   HotkeyManager::instance()->register_hotkey(
       "shift+f1", std::bind(&Hub::lock_screen, this));
+  HotkeyManager::instance()->register_hotkey("shift+alt+m", [&]() {
+    if (ptr_main_panel_) ptr_main_panel_->change_mode(MainWidget::CMD);
+  });
+  HotkeyManager::instance()->register_hotkey("shift+alt+d", [&]() {
+    if (ptr_main_panel_) ptr_main_panel_->change_mode(MainWidget::CALENDAR);
+  });
 }
 
 void Hub::kill_app() {

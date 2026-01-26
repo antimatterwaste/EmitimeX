@@ -7,6 +7,7 @@
 #include <QStackedWidget>
 #include <QTimer>
 #include "blur_window.h"
+#include "calendar_widget.h"
 #include "cmd_widget.h"
 #include "lock_widget.h"
 #include "rounded_rect_noise_widget.h"
@@ -21,15 +22,18 @@ void MainWidget::init() {
   setAttribute(Qt::WA_TranslucentBackground);
 
   ptr_time_framer_ = new TimeWidget(this);
-  add_page(ptr_time_framer_);
+  add_page(TIME, ptr_time_framer_);
 
   cmd_widget_ = new CmdWidget(this);
   connect(cmd_widget_, &CmdWidget::kill_app_signal, this,
           &MainWidget::kill_app_signal);
-  add_page(cmd_widget_);
+  add_page(CMD, cmd_widget_);
 
   lock_widget_ = new LockWidget(this);
-  add_page(lock_widget_);
+  add_page(LOCK, lock_widget_);
+
+  calendar_widget_ = new CalendarWidget(this);
+  add_page(CALENDAR, calendar_widget_);
 
   QSize desktop_size = Tools::desktop_size();
 
@@ -37,10 +41,6 @@ void MainWidget::init() {
   move(desktop_size.width() - width(), 0);
 
   target_geometry_ = geometry();
-
-  QHotkey* hotkey = new QHotkey;
-  hotkey->setShortcut(QKeySequence("shift+alt+m"), true);
-  connect(hotkey, &QHotkey::activated, [this]() { change_mode(CMD); });
 
   MouseMoveManager::instance()->register_widget(this);
 }
@@ -180,22 +180,17 @@ void MainWidget::set_to_page(MainWidget::Mode mode) {
   if (!stack_widget_) {
     return;
   }
-  int index = 0;
-  if (mode == TIME) {
-    index = 0;
-  } else if (mode == CMD) {
-    index = 1;
-  } else if (mode == LOCK) {
-    index = 2;
+  if (!mode_index_map_.contains(mode)) {
+    return;
   }
-  int page_count = stack_widget_->count();
-  if (index < 0 || index > page_count - 1) {
+  int index = mode_index_map_.value(mode);
+  if (index < 0 || index > stack_widget_->count() - 1) {
     return;
   }
   stack_widget_->setCurrentIndex(index);
 }
 
-void MainWidget::add_page(QWidget* widget) {
+void MainWidget::add_page(Mode mode, QWidget* widget) {
   QHBoxLayout* main_layout = qobject_cast<QHBoxLayout*>(this->layout());
   if (!main_layout) {
     main_layout = new QHBoxLayout(this);
@@ -217,6 +212,8 @@ void MainWidget::add_page(QWidget* widget) {
     page_widget->setLayout(page_widget_layout);
     page_widget_layout->addWidget(widget);
     stack_widget_->addWidget(page_widget);
+    int index = stack_widget_->indexOf(page_widget);
+    mode_index_map_.insert(mode, index);
   }
 }
 
@@ -232,6 +229,11 @@ void MainWidget::begin_phase() {
                               k_size.width(), k_size.height());
   } else if (LOCK == target_mode_) {
     target_geometry_ = QRectF(QPointF(0, 0), desk_size);
+  } else if (CALENDAR == target_mode_ && calendar_widget_) {
+    target_geometry_ =
+        QRectF((desk_size.width() - calendar_widget_->width()) / 2,
+               (desk_size.height() - calendar_widget_->height()) / 2,
+               calendar_widget_->width(), calendar_widget_->height());
   } else {
     target_geometry_ = QRectF(0, 0, 0, 0);
   }
