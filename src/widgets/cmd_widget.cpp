@@ -29,7 +29,7 @@ CmdWidget::CmdWidget(QWidget *parent) : QWidget(parent) {
 
   if (bg_.isNull()) {
     bg_ = Tools::rounded_shaded_rect_pix(corner_width_, shade_width_,
-                                         QColor(9, 40, 29, 230),
+                                         QColor(40, 42, 54, 200),
                                          QColor(Qt::black), widget_size());
   }
   QHBoxLayout *layout = new QHBoxLayout(this);
@@ -41,6 +41,8 @@ CmdWidget::CmdWidget(QWidget *parent) : QWidget(parent) {
   edit_widget_ = new CmdEditWidget(this);
   connect(edit_widget_, &CmdEditWidget::kill_app_signal, this,
           &CmdWidget::kill_app_signal);
+  connect(edit_widget_, &CmdEditWidget::toggle_background_signal, this,
+          &CmdWidget::toggle_background);
   layout->addWidget(edit_widget_);
 }
 
@@ -87,6 +89,23 @@ void CmdWidget::showEvent(QShowEvent *event) {
   if (edit_widget_) {
     edit_widget_->setFocus();
   }
+  if (!blur_bg_) {
+    toggle_background();
+  }
+}
+
+void CmdWidget::toggle_background() {
+  blur_bg_ = !blur_bg_;
+  if (blur_bg_) {
+    bg_ = Tools::rounded_shaded_rect_pix(corner_width_, shade_width_,
+                                         QColor(40, 42, 54, 230),
+                                         QColor(Qt::black), widget_size());
+  } else {
+    bg_ = Tools::rounded_shaded_rect_pix(
+        corner_width_, shade_width_, Qt::transparent, Qt::black, widget_size());
+  }
+  update();
+  emit toggle_background_blur();
 }
 
 void CmdEditWidget::delete_line() {
@@ -119,7 +138,7 @@ void CmdEditWidget::insert_seperator_line() {
     textCursor().insertText("\n");
   }
   QFontMetrics metrics(font());
-  QString hyphen = "*";
+  QString hyphen = ".";
   int single_hyphen_width = metrics.width(hyphen);
   int amount = available_width() / single_hyphen_width;
   QString str_seperator = "";
@@ -248,7 +267,7 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
   QString sheet = QString(
       "QTextEdit{"
       "	 background-color: rgba(0, 0, 0, 0);                           "
-      "	 color: rgba(248, 249, 249, 150);                                    "
+      "	 color: \"#f8f8f2\";                                    "
       "	 border: 0px;                                                  "
       "	 padding-left: 0px;                                            "
       "	 padding-right: 20px;                                          "
@@ -284,14 +303,14 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
           &CmdEditWidget::update_extract_selection);
 
   QFont font;
-  //  font.setFamily("Courier");
+  font.setFamily("Courier");
   font.setFamily("Fixedsys Excelsior 3.01");
-  //  font.setFamily("jetbrains mono");
+  font.setFamily("jetbrains mono");
   font.setPointSize(15);
   setFont(font);
 
   QPalette palette = this->palette();
-  palette.setBrush(QPalette::Highlight, QColor(69, 198, 214, 100));
+  palette.setBrush(QPalette::Highlight, QColor("#44475a"));
   setPalette(palette);
 
   setTabStopDistance(QFontMetrics(font).width(" ") * 4 /*tab_width*/);
@@ -354,6 +373,11 @@ void CmdEditWidget::keyPressEvent(QKeyEvent *e) {
     // 处理命令;
     if (key == Qt::Key_Return) {
       handle_cmd();
+      break;
+    }
+    // toggle背景;
+    if (modifiers == Qt::ControlModifier && key == Qt::Key_Tab) {
+      emit toggle_background_signal();
       break;
     }
   } while (0);

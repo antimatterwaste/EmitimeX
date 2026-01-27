@@ -49,6 +49,7 @@ void Hub::jam_screen() {
 
 void Hub::handle_unlock_screen() {
   if (ptr_main_panel_) {
+    ptr_main_panel_->handle_unlock();
     ptr_main_panel_->change_mode(MainWidget::TIME);
   }
 }

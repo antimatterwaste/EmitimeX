@@ -18,9 +18,11 @@ class NahWidget : public QWidget {
   explicit NahWidget(QWidget* parent = nullptr);
   ~NahWidget();
   void trigger();
+  void handle_unlock();
 
  protected:
   void paintEvent(QPaintEvent* event);
+  void showEvent(QShowEvent* event);
 
  private:
   void handle_trigger_timer_timeout();
@@ -31,6 +33,7 @@ class NahWidget : public QWidget {
   const int trigger_total_steps_{5};
   QTimer* trigger_timer_{nullptr};
   bool trigger_{false};
+  bool locked_{false};
 };
 
 //////////////////////////////////////////////////////////////////////////////

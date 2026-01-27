@@ -7,7 +7,6 @@
 //////////////////////////////////////////////////////////////////////////////
 
 NahWidget::NahWidget(QWidget *parent) : QWidget(parent) {
-  setFixedSize(Tools::desktop_size());
   user_input_cb_uuid_ =
       register_user_input_cb(std::bind(&NahWidget::trigger, this));
 }
@@ -32,8 +31,16 @@ void NahWidget::trigger() {
   update();
 }
 
+void NahWidget::handle_unlock() {
+  locked_ = false;
+  update();
+}
+
 void NahWidget::paintEvent(QPaintEvent *event) {
   (void)event;
+  if (!locked_ || trigger_step_ <= 0) {
+    return;
+  }
   int alpha = static_cast<int>(
       255 - static_cast<double>(trigger_total_steps_ - trigger_step_) /
                 trigger_total_steps_ * 255);
@@ -42,13 +49,17 @@ void NahWidget::paintEvent(QPaintEvent *event) {
   painter.setRenderHint(QPainter::Antialiasing);
   painter.setBrush(Qt::NoBrush);
   painter.setPen(pen_color);
-  //  painter.setPen(Qt::red);
   QFont font;
   font.setBold(true);
-  font.setPixelSize(300);
+  font.setPixelSize(height() / 3);
   font.setFamily("Microsoft Yahei");
   painter.setFont(font);
   painter.drawText(rect(), Qt::AlignCenter, "LOCKED");
+}
+
+void NahWidget::showEvent(QShowEvent *event) {
+  Q_UNUSED(event)
+  locked_ = true;
 }
 
 void NahWidget::handle_trigger_timer_timeout() {
