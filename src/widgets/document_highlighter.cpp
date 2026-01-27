@@ -16,9 +16,9 @@ DocumentHighlighter::DocumentHighlighter(QTextDocument *parent,
       cmd_config_vec.push_back(std::make_tuple<QString, QColor, QColor>(
           QString(keyword), QColor(background), QColor(foreground)));
     };
-    insert("k", QColor(255, 0, 0), QColor(255, 255, 255));
-    insert("c", QColor(8, 170, 101), QColor(255, 255, 255));
-    insert("d", QColor(69, 198, 214), QColor(186, 57, 41));
+    insert("k", Qt::transparent, Qt::red);
+    insert("c", Qt::transparent, QColor("#ff79c6"));
+    insert("d", Qt::transparent, QColor("#ff79c6"));
     for (std::vector<std::tuple<QString, QColor, QColor>>::const_iterator iter =
              cmd_config_vec.cbegin();
          iter != cmd_config_vec.cend(); ++iter) {
@@ -29,7 +29,9 @@ DocumentHighlighter::DocumentHighlighter(QTextDocument *parent,
           keyword != "/") {
         rule.pattern = QRegularExpression(QString("^#%1").arg(keyword));
         QTextCharFormat format;
-        format.setFont(font);
+        QFont temp_font(font);
+        temp_font.setBold(true);
+        format.setFont(temp_font);
         format.setBackground(background_color);
         format.setForeground(foreground_color);
         rule.format = format;
@@ -52,7 +54,7 @@ DocumentHighlighter::DocumentHighlighter(QTextDocument *parent,
   {  // 双引号;
     QTextCharFormat format;
     format.setFont(font);
-    format.setForeground(Qt::darkGreen);
+    format.setForeground(QColor("#f1fa8c"));
     format.setFontWeight(QFont::Normal);
     rule.pattern = QRegularExpression("\".*\"");
     rule.format = format;
@@ -74,7 +76,7 @@ DocumentHighlighter::DocumentHighlighter(QTextDocument *parent,
     format.setFont(font);
     format.setFontItalic(true);
     format.setFontWeight(QFont::Normal);
-    format.setForeground(QColor("#00aa7f"));
+    format.setForeground(QColor("#50fa7b"));
     rule.pattern = QRegularExpression("\\b[A-Za-z0-9_]+(?=\\()");
     rule.format = format;
     highlightingRules.append(rule);
@@ -96,7 +98,7 @@ DocumentHighlighter::DocumentHighlighter(QTextDocument *parent,
     format.setFont(font);
     format.setFontItalic(false);
     format.setFontWeight(QFont::Normal);
-    format.setForeground(QColor("#f18d00"));
+    format.setForeground(QColor("#bd93f9"));
     rule.pattern = QRegularExpression("[\\b#\\b]?\\b[0-9]+\\b");
     rule.format = format;
     highlightingRules.append(rule);
@@ -135,16 +137,16 @@ DocumentHighlighter::DocumentHighlighter(QTextDocument *parent,
     highlightingRules.append(rule);
   }
 
-  //  {  // 中文字符;
-  //    QTextCharFormat format;
-  //    format.setFont(font);
-  //    QFont temp(font);
-  //    temp.setFamily("Microsoft YaHei Light");
-  //    format.setFont(temp);
-  //    rule.pattern = QRegularExpression("[\u4e00-\u9fa5]");
-  //    rule.format = format;
-  //    highlightingRules.append(rule);
-  //  }
+  {  // 中文字符;
+    QTextCharFormat format;
+    format.setFont(font);
+    QFont temp(font);
+    format.setFont(temp);
+    format.setForeground(QColor("#f1fa8c"));
+    rule.pattern = QRegularExpression("[\u4e00-\u9fa5]");
+    rule.format = format;
+    highlightingRules.append(rule);
+  }
 }
 
 void DocumentHighlighter::highlightBlock(const QString &text) {

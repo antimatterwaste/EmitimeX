@@ -29,7 +29,7 @@ CmdWidget::CmdWidget(QWidget *parent) : QWidget(parent) {
 
   if (bg_.isNull()) {
     bg_ = Tools::rounded_shaded_rect_pix(corner_width_, shade_width_,
-                                         QColor(9, 40, 29, 230),
+                                         QColor(40, 42, 54, 200),
                                          QColor(Qt::black), widget_size());
   }
   QHBoxLayout *layout = new QHBoxLayout(this);
@@ -98,7 +98,7 @@ void CmdWidget::toggle_background() {
   blur_bg_ = !blur_bg_;
   if (blur_bg_) {
     bg_ = Tools::rounded_shaded_rect_pix(corner_width_, shade_width_,
-                                         QColor(9, 40, 29, 230),
+                                         QColor(40, 42, 54, 230),
                                          QColor(Qt::black), widget_size());
   } else {
     bg_ = Tools::rounded_shaded_rect_pix(
@@ -267,7 +267,7 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
   QString sheet = QString(
       "QTextEdit{"
       "	 background-color: rgba(0, 0, 0, 0);                           "
-      "	 color: rgba(45, 255, 144, 255);                                    "
+      "	 color: \"#f8f8f2\";                                    "
       "	 border: 0px;                                                  "
       "	 padding-left: 0px;                                            "
       "	 padding-right: 20px;                                          "
@@ -303,14 +303,14 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
           &CmdEditWidget::update_extract_selection);
 
   QFont font;
-  //  font.setFamily("Courier");
+  font.setFamily("Courier");
   font.setFamily("Fixedsys Excelsior 3.01");
-  //  font.setFamily("jetbrains mono");
+  font.setFamily("jetbrains mono");
   font.setPointSize(15);
   setFont(font);
 
   QPalette palette = this->palette();
-  palette.setBrush(QPalette::Highlight, QColor(69, 198, 214, 100));
+  palette.setBrush(QPalette::Highlight, QColor("#44475a"));
   setPalette(palette);
 
   setTabStopDistance(QFontMetrics(font).width(" ") * 4 /*tab_width*/);
