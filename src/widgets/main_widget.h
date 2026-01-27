@@ -74,6 +74,8 @@ class MainWidget : public QWidget {
   BlurWindow* blur_window_{nullptr};
   QMap<Mode, int> mode_index_map_;
   bool show_blur_window_{false};
+  QPoint last_cursor_pos_{0, 0};
+  bool move_horizontal_;
 };
 typedef QPointer<MainWidget> MainPanelPtr;
 
