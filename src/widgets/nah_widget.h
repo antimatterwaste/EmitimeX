@@ -4,6 +4,7 @@
 //////////////////////////////////////////////////////////////////////////////
 
 #include <QWidget>
+#include "utils/hook.h"
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -17,7 +18,7 @@ class NahWidget : public QWidget {
  public:
   explicit NahWidget(QWidget* parent = nullptr);
   ~NahWidget();
-  void trigger();
+  void trigger(int code, WPARAM wParam, LPARAM lParam);
   void handle_unlock();
 
  protected:

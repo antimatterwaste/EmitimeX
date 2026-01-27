@@ -23,6 +23,7 @@ void Hub::start_app() {
             &Hub::kill_app);
   }
   ptr_main_panel_->start();
+  ListenUserInput();
 }
 
 void Hub::jam_user_input(bool need_unlock_handle) {
@@ -68,6 +69,9 @@ void Hub::register_hotkeys() {
 }
 
 void Hub::kill_app() {
+  if (ptr_main_panel_) {
+    ptr_main_panel_->deleteLater();
+  }
   HotkeyManager::instance()->reset_hotkey();
   QApplication::quit();
 }

@@ -1,14 +1,13 @@
 #include "nah_widget.h"
 #include <QPainter>
 #include <QTimer>
-#include "utils/hook.h"
-#include "utils/tools.h"
 
 //////////////////////////////////////////////////////////////////////////////
 
 NahWidget::NahWidget(QWidget *parent) : QWidget(parent) {
-  user_input_cb_uuid_ =
-      register_user_input_cb(std::bind(&NahWidget::trigger, this));
+  user_input_cb_uuid_ = register_user_input_cb(
+      std::bind(&NahWidget::trigger, this, std::placeholders::_1,
+                std::placeholders::_2, std::placeholders::_3));
 }
 
 NahWidget::~NahWidget() {
@@ -17,7 +16,10 @@ NahWidget::~NahWidget() {
   }
 }
 
-void NahWidget::trigger() {
+void NahWidget::trigger(int code, WPARAM wParam, LPARAM lParam) {
+  Q_UNUSED(code)
+  Q_UNUSED(wParam)
+  Q_UNUSED(lParam)
   trigger_step_ = trigger_total_steps_;
   if (!trigger_timer_) {
     trigger_timer_ = new QTimer(this);

@@ -6,6 +6,7 @@
 #include <QMap>
 #include <QPointer>
 #include <QWidget>
+#include "utils/hook.h"
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -57,6 +58,7 @@ class MainWidget : public QWidget {
   void add_page(Mode mode, QWidget* widget);
   void begin_phase();
   void handle_cmd_widget_toggle_bg();
+  void handle_input_hook(int code, WPARAM wParam, LPARAM lParam);
 
  private:
   Mode target_mode_{TIME};

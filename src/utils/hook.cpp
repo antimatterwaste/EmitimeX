@@ -2,11 +2,11 @@
 
 //////////////////////////////////////////////////////////////////////////////
 
-QMap<QString, std::function<void()>> g_user_input_cb_list;
+QMap<QString, UserInputCallBack> g_user_input_cb_list;
 
 //////////////////////////////////////////////////////////////////////////////
 
-QString register_user_input_cb(std::function<void()> cb) {
+QString register_user_input_cb(UserInputCallBack cb) {
   if (!cb) {
     return "";
   }
@@ -22,12 +22,12 @@ void unregister_user_input_cb(const QString &uuid) {
   g_user_input_cb_list.remove(uuid);
 }
 
-void user_input_cb() {
-  QMap<QString, std::function<void()>>::iterator iter =
+void user_input_cb(int code, WPARAM wParam, LPARAM lParam) {
+  QMap<QString, UserInputCallBack>::iterator iter =
       g_user_input_cb_list.begin();
   for (; iter != g_user_input_cb_list.end(); ++iter) {
     if (iter.value()) {
-      iter.value()();
+      iter.value()(code, wParam, lParam);
     }
   }
 }
@@ -69,13 +69,26 @@ LRESULT KeyBoardProc(int code, WPARAM wParam, LPARAM lParam) {
     }
     if (wParam == WM_LBUTTONDOWN || wParam == WM_RBUTTONDOWN ||
         wParam == WM_MBUTTONDOWN || wParam == WM_KEYDOWN) {
-      user_input_cb();
+      user_input_cb(code, wParam, lParam);
     }
   }
   return 1;
 }
 
+LRESULT UserInputProc(int code, WPARAM wParam, LPARAM lParam) {
+  user_input_cb(code, wParam, lParam);
+  return CallNextHookEx(nullptr, code, wParam, lParam);
+}
+
+void ListenUserInput() {
+  g_hKeyBoard = SetWindowsHookEx(WH_KEYBOARD_LL, UserInputProc,
+                                 GetModuleHandle(L"Hook"), 0);
+  g_hMouse =
+      SetWindowsHookEx(WH_MOUSE_LL, UserInputProc, GetModuleHandle(L"Hook"), 0);
+}
+
 void SetHook(UnsetHookCallback unset_hook_callback) {
+  UnSetHook();
   if (unset_hook_callback) {
     g_unset_hook_callback = unset_hook_callback;
   }

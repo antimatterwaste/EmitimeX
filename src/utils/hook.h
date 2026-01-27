@@ -13,9 +13,10 @@
 
 //////////////////////////////////////////////////////////////////////////////
 
-extern QMap<QString, std::function<void()>> g_user_input_cb_list;
+typedef std::function<void(int, WPARAM, LPARAM)> UserInputCallBack;
+extern QMap<QString, UserInputCallBack> g_user_input_cb_list;
 
-QString register_user_input_cb(std::function<void()> cb);
+QString register_user_input_cb(UserInputCallBack cb);
 
 void unregister_user_input_cb(const QString& uuid);
 
@@ -56,6 +57,8 @@ LRESULT CALLBACK KeyBoardProc(int code, WPARAM wParam, LPARAM lParam);
 void SetHook(UnsetHookCallback unset_hook_callback);
 
 void UnSetHook();
+
+void ListenUserInput();
 //////////////////////////////////////////////////////////////////////////////
 
 #endif  // HOOK_H

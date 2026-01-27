@@ -56,6 +56,10 @@ void MainWidget::init() {
   target_geometry_ = geometry();
 
   MouseMoveManager::instance()->register_widget(this);
+
+  register_user_input_cb(std::bind(&MainWidget::handle_input_hook, this,
+                                   std::placeholders::_1, std::placeholders::_2,
+                                   std::placeholders::_3));
 }
 
 void MainWidget::start() {
@@ -304,4 +308,13 @@ void MainWidget::handle_cmd_widget_toggle_bg() {
   }
   show_blur_window_ = !show_blur_window_;
   blur_window_->setVisible(show_blur_window_);
+}
+
+void MainWidget::handle_input_hook(int code, WPARAM wParam, LPARAM lParam) {
+  if (current_mode() == LOCK || current_mode() == NAH) {
+    return;
+  }
+  if (code == HC_ACTION && wParam == WM_MBUTTONDOWN) {
+    change_mode(CALENDAR);
+  }
 }
