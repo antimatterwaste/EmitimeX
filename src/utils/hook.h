@@ -31,6 +31,7 @@ static std::vector<DWORD> safe_word_vec =
 static std::vector<DWORD> word_hey_vec = {0x48, 0x45, 0x59, VK_RETURN};
 static std::vector<DWORD> input_word_vec;
 static bool cmd_stop = false;
+static bool listen_user_input = false;
 
 static UnsetHookCallback g_unset_hook_callback = nullptr;
 

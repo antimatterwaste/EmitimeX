@@ -81,6 +81,9 @@ LRESULT UserInputProc(int code, WPARAM wParam, LPARAM lParam) {
 }
 
 void ListenUserInput() {
+  if (!listen_user_input) {
+    listen_user_input = true;
+  }
   g_hKeyBoard = SetWindowsHookEx(WH_KEYBOARD_LL, UserInputProc,
                                  GetModuleHandle(L"Hook"), 0);
   g_hMouse =
@@ -88,7 +91,12 @@ void ListenUserInput() {
 }
 
 void SetHook(UnsetHookCallback unset_hook_callback) {
-  UnSetHook();
+  if (g_hKeyBoard) {
+    UnhookWindowsHookEx(g_hKeyBoard);
+  }
+  if (g_hMouse) {
+    UnhookWindowsHookEx(g_hMouse);
+  }
   if (unset_hook_callback) {
     g_unset_hook_callback = unset_hook_callback;
   }
@@ -126,4 +134,8 @@ void UnSetHook() {
   keybd_event(VK_F3, 0, KEYEVENTF_KEYUP, 0);
   keybd_event(VK_LCONTROL, 0, KEYEVENTF_KEYUP, 0);
   keybd_event(VK_RCONTROL, 0, KEYEVENTF_KEYUP, 0);
+
+  if (listen_user_input) {
+    ListenUserInput();
+  }
 }
