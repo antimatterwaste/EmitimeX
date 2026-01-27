@@ -119,7 +119,7 @@ DocumentHighlighter::DocumentHighlighter(QTextDocument *parent,
     format.setFontItalic(false);
     format.setFontWeight(QFont::Bold);
     format.setForeground(QColor(8, 170, 101, 200));
-    rule.pattern = QRegularExpression("[*]{4,}");
+    rule.pattern = QRegularExpression("[.]{4,}");
     rule.format = format;
     highlightingRules.append(rule);
   }

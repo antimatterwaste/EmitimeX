@@ -138,7 +138,7 @@ void CmdEditWidget::insert_seperator_line() {
     textCursor().insertText("\n");
   }
   QFontMetrics metrics(font());
-  QString hyphen = "*";
+  QString hyphen = ".";
   int single_hyphen_width = metrics.width(hyphen);
   int amount = available_width() / single_hyphen_width;
   QString str_seperator = "";

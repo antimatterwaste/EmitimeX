@@ -38,7 +38,7 @@ void NahWidget::handle_unlock() {
 
 void NahWidget::paintEvent(QPaintEvent *event) {
   (void)event;
-  if (!locked_) {
+  if (!locked_ || trigger_step_ <= 0) {
     return;
   }
   int alpha = static_cast<int>(
