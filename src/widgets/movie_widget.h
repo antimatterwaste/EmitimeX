@@ -20,12 +20,14 @@ class MovieWidget : public QWidget {
   explicit MovieWidget(QWidget* parent = nullptr);
   void start();
 
+ protected:
+  void paintEvent(QPaintEvent* event);
+
  private:
   void init();
 
  private:
   bool inited_{false};
-  QGraphicsView* view_widget_{nullptr};
   QVideoWidget* video_widget_{nullptr};
   QMediaPlayer* media_player_{nullptr};
   QMediaPlaylist* play_list_{nullptr};

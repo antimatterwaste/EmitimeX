@@ -8,12 +8,23 @@
 #include <QPainter>
 #include <QVideoWidget>
 
+static QWidget* bg_widget = nullptr;
+
 MovieWidget::MovieWidget(QWidget* parent) : QWidget(parent) { init(); }
 
 void MovieWidget::start() {
+  if (bg_widget) {
+    bg_widget->show();
+  }
   if (media_player_) {
     media_player_->play();
   }
+}
+
+void MovieWidget::paintEvent(QPaintEvent* event) {
+  Q_UNUSED(event)
+  QPainter painter(this);
+  painter.fillRect(rect(), Qt::green);
 }
 
 void MovieWidget::init() {
@@ -24,23 +35,25 @@ void MovieWidget::init() {
 
   setFixedSize(800, 600);
 
-  {
-    view_widget_ = new QGraphicsView(this);
-    view_widget_->setFixedSize(size());
+  if (!bg_widget) {
+    bg_widget = new QWidget(nullptr);
+    bg_widget->setFixedSize(800, 600);
   }
+
   {
-    video_widget_ = new QVideoWidget(view_widget_);
+    video_widget_ = new QVideoWidget(bg_widget);
     video_widget_->setFixedSize(size());
   }
   {
-    play_list_ = new QMediaPlaylist(this);
+    play_list_ = new QMediaPlaylist(bg_widget);
     play_list_->setPlaybackMode(QMediaPlaylist::Loop);
+    play_list_->clear();
     play_list_->addMedia(
         QUrl("D:/Projects/z_debug/Emitime/build-Emitime-Release/release/"
              "resources/media/notice_panel/video.mp4"));
   }
   {
-    media_player_ = new QMediaPlayer(this);
+    media_player_ = new QMediaPlayer(bg_widget);
     media_player_->setVideoOutput(video_widget_);
     media_player_->setPlaylist(play_list_);
   }
