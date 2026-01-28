@@ -20,9 +20,6 @@ class MovieWidget : public QWidget {
   explicit MovieWidget(QWidget* parent = nullptr);
   void start();
 
- protected:
-  void paintEvent(QPaintEvent* event);
-
  private:
   void init();
 
