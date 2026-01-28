@@ -508,7 +508,8 @@ void CmdEditWidget::update_line_number_area_width(int) {
 }
 
 int CmdEditWidget::available_width() {
-  return width() - contentsMargins().left() - contentsMargins().right() - 115;
+  return width() - contentsMargins().left() - contentsMargins().right() - 100 -
+         (line_number_area_ ? line_number_area_->sizeHint().width() : 0);
 }
 
 bool CmdEditWidget::handle_cmd() {
