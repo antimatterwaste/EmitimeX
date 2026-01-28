@@ -89,13 +89,16 @@ class CmdEditWidget : public QTextEdit {
   void update_line_number_area_width(int);
   int available_width();
   void delete_line();
+  void clear_line();
   QString get_line_text();
+  void insert_seperator_line_to_new_line();
   void insert_seperator_line();
   void move_text_cursor(QTextCursor::MoveOperation op);
-  void handle_cmd();
+  bool handle_cmd();
   void handle_cmd_k(const QString &line_text);
   void handle_cmd_c(const QString &line_text);
   void handle_cmd_d(const QString &line_text);
+  void handle_cmd_s(const QString &line_text);
 
  private:
   DocumentHighlighter *document_highlighter_{nullptr};

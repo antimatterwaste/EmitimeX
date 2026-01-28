@@ -19,6 +19,7 @@ DocumentHighlighter::DocumentHighlighter(QTextDocument *parent,
     insert("k", Qt::transparent, Qt::red);
     insert("c", Qt::transparent, QColor("#ff79c6"));
     insert("d", Qt::transparent, QColor("#ff79c6"));
+    insert("s", Qt::transparent, QColor("#ff79c6"));
     for (std::vector<std::tuple<QString, QColor, QColor>>::const_iterator iter =
              cmd_config_vec.cbegin();
          iter != cmd_config_vec.cend(); ++iter) {

@@ -123,6 +123,23 @@ void CmdEditWidget::delete_line() {
   }
 }
 
+void CmdEditWidget::clear_line() {
+  QTextCursor cursor = textCursor();
+  cursor.beginEditBlock();
+  cursor.movePosition(QTextCursor::StartOfLine);
+  cursor.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
+  //  cursor.select(QTextCursor::LineUnderCursor);
+  cursor.removeSelectedText();
+  //  cursor.deletePreviousChar();
+  cursor.endEditBlock();
+  //  int position = cursor.position();
+  //  if (position >= 0 && cursor.document() &&
+  //      position < cursor.document()->toRawText().size()) {
+  //    cursor.setPosition(position + 1);
+  //    setTextCursor(cursor);
+  //  }
+}
+
 QString CmdEditWidget::get_line_text() {
   QTextCursor cursor = textCursor();
   int row = cursor.blockNumber();
@@ -133,10 +150,14 @@ QString CmdEditWidget::get_line_text() {
   return str;
 }
 
-void CmdEditWidget::insert_seperator_line() {
+void CmdEditWidget::insert_seperator_line_to_new_line() {
   if (!get_line_text().isEmpty()) {
     textCursor().insertText("\n");
   }
+  insert_seperator_line();
+}
+
+void CmdEditWidget::insert_seperator_line() {
   QFontMetrics metrics(font());
   QString hyphen = ".";
   int single_hyphen_width = metrics.width(hyphen);
@@ -179,7 +200,7 @@ void CmdEditWidget::handle_cmd_c(const QString &line_text) {
   move_text_cursor(QTextCursor::EndOfBlock);
   textCursor().insertText("\n>> ");
   textCursor().insertText(ans);
-  insert_seperator_line();
+  insert_seperator_line_to_new_line();
 }
 
 void CmdEditWidget::handle_cmd_d(const QString &line_text) {
@@ -260,6 +281,12 @@ void CmdEditWidget::handle_cmd_d(const QString &line_text) {
   }
   textCursor().insertText("\n>> \n");
   textCursor().insertText(str);
+  insert_seperator_line_to_new_line();
+}
+
+void CmdEditWidget::handle_cmd_s(const QString &line_text) {
+  Q_UNUSED(line_text)
+  clear_line();
   insert_seperator_line();
 }
 
@@ -358,6 +385,7 @@ void CmdEditWidget::paintEvent(QPaintEvent *e) {
 void CmdEditWidget::keyPressEvent(QKeyEvent *e) {
   Qt::KeyboardModifiers modifiers = e->modifiers();
   int key = e->key();
+  bool eat_event = false;
   do {
     // 清屏;
     if (modifiers == Qt::ControlModifier && key == Qt::Key_L) {
@@ -372,7 +400,7 @@ void CmdEditWidget::keyPressEvent(QKeyEvent *e) {
     }
     // 处理命令;
     if (key == Qt::Key_Return) {
-      handle_cmd();
+      eat_event = handle_cmd();
       break;
     }
     // toggle背景;
@@ -382,7 +410,9 @@ void CmdEditWidget::keyPressEvent(QKeyEvent *e) {
     }
   } while (0);
 
-  QTextEdit::keyPressEvent(e);
+  if (!eat_event) {
+    QTextEdit::keyPressEvent(e);
+  }
 }
 
 void CmdEditWidget::resizeEvent(QResizeEvent *e) {
@@ -478,16 +508,20 @@ void CmdEditWidget::update_line_number_area_width(int) {
 }
 
 int CmdEditWidget::available_width() {
-  return width() - contentsMargins().left() - contentsMargins().right() - 150;
+  return width() - contentsMargins().left() - contentsMargins().right() - 115;
 }
 
-void CmdEditWidget::handle_cmd() {
+bool CmdEditWidget::handle_cmd() {
   QString line_text = get_line_text();
+  bool eat_keyboard_event = false;
   if (line_text.startsWith("#k")) {
     handle_cmd_k(line_text);
   } else if (line_text.startsWith("#c")) {
     handle_cmd_c(line_text);
   } else if (line_text.startsWith("#d")) {
     handle_cmd_d(line_text);
+  } else if (line_text.startsWith("#s")) {
+    handle_cmd_s(line_text);
   }
+  return eat_keyboard_event;
 }
