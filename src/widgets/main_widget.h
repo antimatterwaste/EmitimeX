@@ -78,6 +78,7 @@ class MainWidget : public QWidget {
   bool show_blur_window_{false};
   QPoint last_cursor_pos_{0, 0};
   bool move_horizontal_;
+  bool inited_{false};
 };
 typedef QPointer<MainWidget> MainPanelPtr;
 
