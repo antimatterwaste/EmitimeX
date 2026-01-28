@@ -7,6 +7,7 @@
 #include <QMediaPlaylist>
 #include <QPainter>
 #include <QVideoWidget>
+#include "utils/tools.h"
 
 MovieWidget::MovieWidget(QWidget* parent) : QWidget(parent) { init(); }
 
@@ -19,7 +20,7 @@ void MovieWidget::start() {
 void MovieWidget::paintEvent(QPaintEvent* event) {
   Q_UNUSED(event)
   QPainter painter(this);
-  painter.fillRect(rect(), Qt::green);
+  painter.fillRect(rect(), Qt::black);
 }
 
 void MovieWidget::init() {
@@ -28,7 +29,8 @@ void MovieWidget::init() {
   }
   inited_ = true;
 
-  setFixedSize(800, 600);
+  setFixedSize(Tools::desktop_size());
+  setWindowFlags(Qt::FramelessWindowHint | Qt::Tool | Qt::WindowStaysOnTopHint);
 
   {
     video_widget_ = new QVideoWidget(this);

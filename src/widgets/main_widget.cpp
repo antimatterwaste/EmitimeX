@@ -64,8 +64,9 @@ void MainWidget::init() {
   }
 
   {
-    movie_widget_ = new MovieWidget(this);
-    add_page(MOVIE, movie_widget_);
+    movie_widget_ = new MovieWidget(nullptr);
+    movie_widget_->move(0, 0);
+    movie_widget_->hide();
   }
 
   QSize desktop_size = Tools::desktop_size();
@@ -149,7 +150,7 @@ void MainWidget::timerEvent(QTimerEvent* event) {
       Tools::raise_window(blur_window_->winId());
     }
   } while (0);
-  if (current_mode() == CALENDAR && !hasFocus()) {
+  if ((current_mode() == CALENDAR || current_mode() == MOVIE) && !hasFocus()) {
     activateWindow();
   }
 
@@ -162,7 +163,11 @@ void MainWidget::timerEvent(QTimerEvent* event) {
   }
 
   if (phasing()) {
-    check_geometry();
+    change_geometry();
+  }
+
+  if (current_mode() == MOVIE && movie_widget_) {
+    movie_widget_->start();
   }
 
   Tools::raise_window(winId());
@@ -200,7 +205,7 @@ MainWidget::Mode MainWidget::current_mode() const {
 
 MainWidget::Mode MainWidget::target_mode() const { return target_mode_; }
 
-void MainWidget::check_geometry() {
+void MainWidget::change_geometry() {
   if (!phasing()) {
     return;
   }
@@ -224,11 +229,23 @@ void MainWidget::change_mode(MainWidget::Mode mode) {
   }
   target_mode_ = mode;
 
-  if (target_mode() != TIME) {
-    set_to_page(mode);
+  bool show_movie_widget = (target_mode_ == MOVIE);
+
+  if (movie_widget_) {
+    movie_widget_->setVisible(show_movie_widget);
   }
-  if (target_mode() == CMD) {
-    show_blur_window_ = true;
+
+  if (!show_movie_widget) {
+    if (target_mode() != TIME) {
+      set_to_page(mode);
+    }
+    if (target_mode() == CMD) {
+      show_blur_window_ = true;
+    }
+  }
+
+  if (show_movie_widget) {
+    show_blur_window_ = false;
   }
 
   begin_phase();
@@ -303,12 +320,7 @@ void MainWidget::begin_phase() {
   } else if (NAH == target_mode_ && nah_widget_) {
     target_geometry_ = QRectF(QPoint(0, 0), Tools::desktop_size());
   } else if (MOVIE == target_mode_ && movie_widget_) {
-    target_geometry_ =
-        QRectF((desk_size.width() - movie_widget_->width()) / 2,
-               (desk_size.height() - movie_widget_->height()) / 2,
-               movie_widget_->width(), movie_widget_->height());
-    qDebug() << "movie mode";
-    qDebug() << target_geometry_;
+    target_geometry_ = QRectF(-1, -1, 1, 1);
   } else {
     target_geometry_ = QRectF(0, 0, 0, 0);
   }

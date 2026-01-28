@@ -53,7 +53,7 @@ class MainWidget : public QWidget {
   Mode current_mode() const;
   Mode target_mode() const;
   void init();
-  void check_geometry();
+  void change_geometry();
   bool phasing() const;
   void set_to_page(Mode current_mode);
   void page_react();
