@@ -26,6 +26,11 @@ MainWidget::~MainWidget() {
 }
 
 void MainWidget::init() {
+  if (inited_) {
+    return;
+  }
+  inited_ = true;
+
   setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
   setAttribute(Qt::WA_TranslucentBackground);
 
