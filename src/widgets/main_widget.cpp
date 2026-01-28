@@ -10,6 +10,7 @@
 #include "calendar_widget.h"
 #include "cmd_widget.h"
 #include "lock_widget.h"
+#include "movie_widget.h"
 #include "nah_widget.h"
 #include "rounded_rect_noise_widget.h"
 #include "time_widget.h"
@@ -28,24 +29,39 @@ void MainWidget::init() {
   setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
   setAttribute(Qt::WA_TranslucentBackground);
 
-  ptr_time_framer_ = new TimeWidget(this);
-  add_page(TIME, ptr_time_framer_);
+  {
+    ptr_time_framer_ = new TimeWidget(this);
+    add_page(TIME, ptr_time_framer_);
+  }
 
-  cmd_widget_ = new CmdWidget(this);
-  connect(cmd_widget_, &CmdWidget::kill_app_signal, this,
-          &MainWidget::kill_app_signal);
-  connect(cmd_widget_, &CmdWidget::toggle_background_blur, this,
-          &MainWidget::handle_cmd_widget_toggle_bg);
-  add_page(CMD, cmd_widget_);
+  {
+    cmd_widget_ = new CmdWidget(this);
+    connect(cmd_widget_, &CmdWidget::kill_app_signal, this,
+            &MainWidget::kill_app_signal);
+    connect(cmd_widget_, &CmdWidget::toggle_background_blur, this,
+            &MainWidget::handle_cmd_widget_toggle_bg);
+    add_page(CMD, cmd_widget_);
+  }
 
-  lock_widget_ = new LockWidget(this);
-  add_page(LOCK, lock_widget_);
+  {
+    lock_widget_ = new LockWidget(this);
+    add_page(LOCK, lock_widget_);
+  }
 
-  calendar_widget_ = new CalendarWidget(this);
-  add_page(CALENDAR, calendar_widget_);
+  {
+    calendar_widget_ = new CalendarWidget(this);
+    add_page(CALENDAR, calendar_widget_);
+  }
 
-  nah_widget_ = new NahWidget(this);
-  add_page(NAH, nah_widget_);
+  {
+    nah_widget_ = new NahWidget(this);
+    add_page(NAH, nah_widget_);
+  }
+
+  {
+    movie_widget_ = new MovieWidget(this);
+    add_page(MOVIE, movie_widget_);
+  }
 
   QSize desktop_size = Tools::desktop_size();
 
@@ -211,6 +227,10 @@ void MainWidget::change_mode(MainWidget::Mode mode) {
   }
 
   begin_phase();
+
+  if (target_mode() == MOVIE && movie_widget_) {
+    movie_widget_->start();
+  }
 }
 
 void MainWidget::handle_unlock() {
@@ -281,6 +301,13 @@ void MainWidget::begin_phase() {
                calendar_widget_->width(), calendar_widget_->height());
   } else if (NAH == target_mode_ && nah_widget_) {
     target_geometry_ = QRectF(QPoint(0, 0), Tools::desktop_size());
+  } else if (MOVIE == target_mode_ && movie_widget_) {
+    target_geometry_ =
+        QRectF((desk_size.width() - movie_widget_->width()) / 2,
+               (desk_size.height() - movie_widget_->height()) / 2,
+               movie_widget_->width(), movie_widget_->height());
+    qDebug() << "movie mode";
+    qDebug() << target_geometry_;
   } else {
     target_geometry_ = QRectF(0, 0, 0, 0);
   }
@@ -315,6 +342,6 @@ void MainWidget::handle_input_hook(int code, WPARAM wParam, LPARAM lParam) {
     return;
   }
   if (code == HC_ACTION && wParam == WM_MBUTTONDOWN) {
-    change_mode(CALENDAR);
+    change_mode(MOVIE);
   }
 }
