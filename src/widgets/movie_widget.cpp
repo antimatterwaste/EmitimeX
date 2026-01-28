@@ -16,6 +16,12 @@ void MovieWidget::start() {
   }
 }
 
+void MovieWidget::paintEvent(QPaintEvent* event) {
+  Q_UNUSED(event)
+  QPainter painter(this);
+  painter.fillRect(rect(), Qt::green);
+}
+
 void MovieWidget::init() {
   if (inited_) {
     return;

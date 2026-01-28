@@ -227,10 +227,6 @@ void MainWidget::change_mode(MainWidget::Mode mode) {
   }
 
   begin_phase();
-
-  if (target_mode() == MOVIE && movie_widget_) {
-    movie_widget_->start();
-  }
 }
 
 void MainWidget::handle_unlock() {
