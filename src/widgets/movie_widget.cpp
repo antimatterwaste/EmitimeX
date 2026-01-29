@@ -12,6 +12,9 @@
 MovieWidget::MovieWidget(QWidget* parent) : QWidget(parent) { init(); }
 
 void MovieWidget::start() {
+  if (video_widget_) {
+    video_widget_->show();
+  }
   if (media_player_) {
     media_player_->play();
   }
@@ -20,7 +23,14 @@ void MovieWidget::start() {
 void MovieWidget::paintEvent(QPaintEvent* event) {
   Q_UNUSED(event)
   QPainter painter(this);
-  painter.fillRect(rect(), Qt::black);
+  painter.fillRect(rect(), QColor("#011911"));
+  painter.setPen(QColor("#2DFF90"));
+  QFont font;
+  font.setFamily("Microsoft Yahei");
+  font.setPixelSize(27);
+  font.setLetterSpacing(QFont::AbsoluteSpacing, 1);
+  painter.setFont(font);
+  painter.drawText(rect(), Qt::AlignCenter, "Click to open.");
 }
 
 void MovieWidget::init() {
@@ -49,4 +59,6 @@ void MovieWidget::init() {
     media_player_->setVideoOutput(video_widget_);
     media_player_->setPlaylist(play_list_);
   }
+
+  video_widget_->hide();
 }

@@ -167,10 +167,16 @@ void MainWidget::timerEvent(QTimerEvent* event) {
   }
 
   if (current_mode() == MOVIE && movie_widget_) {
-    movie_widget_->start();
+    //    movie_widget_->start();
   }
 
-  Tools::raise_window(winId());
+  if (current_mode() != MOVIE) {
+    Tools::raise_window(winId());
+  }
+
+  if (current_mode() == MOVIE && movie_widget_) {
+    Tools::raise_window(movie_widget_->winId());
+  }
 }
 
 void MainWidget::keyPressEvent(QKeyEvent* event) {
@@ -351,10 +357,16 @@ void MainWidget::handle_cmd_widget_toggle_bg() {
 }
 
 void MainWidget::handle_input_hook(int code, WPARAM wParam, LPARAM lParam) {
+  Q_UNUSED(lParam)
   if (current_mode() == LOCK || current_mode() == NAH) {
     return;
   }
-  if (code == HC_ACTION && wParam == WM_MBUTTONDOWN) {
+  if (code != HC_ACTION || wParam != WM_MBUTTONDOWN) {
+    return;
+  }
+  if (current_mode() != MOVIE) {
     change_mode(MOVIE);
+  } else {
+    change_mode(TIME);
   }
 }
