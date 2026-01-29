@@ -70,6 +70,7 @@ void MovieWidget::init() {
     gl_widget_->setFixedSize(size());
     gl_widget_->move((width() - gl_widget_->width()) / 2,
                      (height() - gl_widget_->height()) / 2);
+    gl_widget_->setSpeed(.7f);
   }
   {
     tip_label_ = new QLabel(this);
