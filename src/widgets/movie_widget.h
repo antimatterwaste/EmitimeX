@@ -10,6 +10,9 @@ class QVideoWidget;
 class QMediaPlayer;
 class QGraphicsView;
 class QMediaPlaylist;
+class QLabel;
+class PrismaticBurstWidget;
+class QHBoxLayout;
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -24,12 +27,16 @@ class MovieWidget : public QWidget {
 
  private:
   void init();
+  void handle_click();
+  void set_tip(const QString& tip);
 
  private:
   bool inited_{false};
   QVideoWidget* video_widget_{nullptr};
   QMediaPlayer* media_player_{nullptr};
   QMediaPlaylist* play_list_{nullptr};
+  PrismaticBurstWidget* gl_widget_{nullptr};
+  QLabel* tip_label_{nullptr};
 };
 
 //////////////////////////////////////////////////////////////////////////////

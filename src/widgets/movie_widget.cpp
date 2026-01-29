@@ -2,11 +2,13 @@
 #include <QDebug>
 #include <QGraphicsView>
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QMediaMetaData>
 #include <QMediaPlayer>
 #include <QMediaPlaylist>
 #include <QPainter>
 #include <QVideoWidget>
+#include "glwidgets/prismaticburstwidget.h"
 #include "utils/tools.h"
 
 MovieWidget::MovieWidget(QWidget* parent) : QWidget(parent) { init(); }
@@ -15,6 +17,13 @@ void MovieWidget::start() {
   if (video_widget_) {
     video_widget_->show();
   }
+  if (gl_widget_) {
+    gl_widget_->hide();
+  }
+  if (tip_label_) {
+    tip_label_->hide();
+  }
+
   if (media_player_) {
     media_player_->play();
   }
@@ -43,10 +52,27 @@ void MovieWidget::init() {
   setWindowFlags(Qt::FramelessWindowHint | Qt::Tool | Qt::WindowStaysOnTopHint);
 
   {
+    gl_widget_ = new PrismaticBurstWidget(this);
+    gl_widget_->setFixedSize(size());
+    gl_widget_->move(0, 0);
+  }
+  {
+    tip_label_ = new QLabel(this);
+    tip_label_->setFixedSize(size());
+  }
+
+  gl_widget_->show();
+  tip_label_->show();
+  tip_label_->raise();
+  set_tip("Click to open.");
+}
+
+void MovieWidget::handle_click() {
+  if (!video_widget_) {
     video_widget_ = new QVideoWidget(this);
     video_widget_->setFixedSize(size());
   }
-  {
+  if (!play_list_) {
     play_list_ = new QMediaPlaylist(this);
     play_list_->setPlaybackMode(QMediaPlaylist::Loop);
     play_list_->clear();
@@ -54,11 +80,27 @@ void MovieWidget::init() {
         QUrl("D:/Projects/z_debug/Emitime/build-Emitime-Release/release/"
              "resources/media/notice_panel/video.mp4"));
   }
-  {
+  if (!media_player_) {
     media_player_ = new QMediaPlayer(this);
     media_player_->setVideoOutput(video_widget_);
     media_player_->setPlaylist(play_list_);
   }
+}
 
-  video_widget_->hide();
+void MovieWidget::set_tip(const QString& tip) {
+  if (!tip_label_) {
+    return;
+  }
+  QPixmap pix(tip_label_->size());
+  pix.fill(Qt::transparent);
+
+  QPainter painter(&pix);
+  painter.setRenderHint(QPainter::Antialiasing);
+  painter.setPen(Qt::white);
+  QFont font;
+  font.setFamily("microsoft yahei");
+  font.setPixelSize(36);
+  painter.setFont(font);
+  painter.drawText(pix.rect(), Qt::AlignCenter, tip);
+  tip_label_->setPixmap(pix);
 }
