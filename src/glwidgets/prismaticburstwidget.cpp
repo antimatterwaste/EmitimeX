@@ -207,8 +207,6 @@ PrismaticBurstWidget::PrismaticBurstWidget(QWidget *parent)
       m_targetMousePos(0.5f, 0.5f),
       m_textureData(nullptr),
       m_textureSize(0) {
-  setAttribute(Qt::WA_TranslucentBackground);
-
   connect(m_timer, &QTimer::timeout, [&]() { update(); });
 
   // 初始化纹理数据
@@ -394,7 +392,6 @@ void PrismaticBurstWidget::mouseMoveEvent(QMouseEvent *event) {
 void PrismaticBurstWidget::showEvent(QShowEvent *event) {
   Q_UNUSED(event)
   if (m_timer && !m_timer->isActive()) {
-    qDebug() << "start_timer";
     m_timer->start(16);
   }
 }
@@ -402,7 +399,6 @@ void PrismaticBurstWidget::showEvent(QShowEvent *event) {
 void PrismaticBurstWidget::hideEvent(QHideEvent *event) {
   Q_UNUSED(event)
   if (m_timer && m_timer->isActive()) {
-    qDebug() << "stop_timer";
     m_timer->stop();
   }
 }

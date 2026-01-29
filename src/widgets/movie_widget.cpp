@@ -42,6 +42,22 @@ void MovieWidget::paintEvent(QPaintEvent* event) {
   painter.drawText(rect(), Qt::AlignCenter, "Click to open.");
 }
 
+void MovieWidget::showEvent(QShowEvent* event) {
+  Q_UNUSED(event)
+  if (cursor_op_timer_ && !cursor_op_timer_->isActive()) {
+    cursor_op_timer_->start(16);
+  }
+  cursor_pos_before_control_ = QCursor::pos();
+}
+
+void MovieWidget::hideEvent(QHideEvent* event) {
+  Q_UNUSED(event)
+  if (cursor_op_timer_ && cursor_op_timer_->isActive()) {
+    cursor_op_timer_->stop();
+  }
+  QCursor::setPos(cursor_pos_before_control_);
+}
+
 void MovieWidget::init() {
   if (inited_) {
     return;
@@ -59,6 +75,11 @@ void MovieWidget::init() {
   {
     tip_label_ = new QLabel(this);
     tip_label_->setFixedSize(size());
+  }
+  {
+    cursor_op_timer_ = new QTimer(this);
+    connect(cursor_op_timer_, &QTimer::timeout, this,
+            &MovieWidget::handle_cursor_op_timer_timeout);
   }
 
   gl_widget_->show();
@@ -103,4 +124,10 @@ void MovieWidget::set_tip(const QString& tip) {
   painter.setFont(font);
   painter.drawText(pix.rect(), Qt::AlignCenter, tip);
   tip_label_->setPixmap(pix);
+}
+
+void MovieWidget::handle_cursor_op_timer_timeout() {
+  if (QCursor::pos() != QPoint(width(), height())) {
+    QCursor::setPos(width(), height());
+  }
 }

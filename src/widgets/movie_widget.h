@@ -24,11 +24,14 @@ class MovieWidget : public QWidget {
   void start();
 
   void paintEvent(QPaintEvent* event);
+  void showEvent(QShowEvent* event);
+  void hideEvent(QHideEvent* event);
 
  private:
   void init();
   void handle_click();
   void set_tip(const QString& tip);
+  void handle_cursor_op_timer_timeout();
 
  private:
   bool inited_{false};
@@ -37,6 +40,8 @@ class MovieWidget : public QWidget {
   QMediaPlaylist* play_list_{nullptr};
   PrismaticBurstWidget* gl_widget_{nullptr};
   QLabel* tip_label_{nullptr};
+  QTimer* cursor_op_timer_{nullptr};
+  QPoint cursor_pos_before_control_{0, 0};
 };
 
 //////////////////////////////////////////////////////////////////////////////
