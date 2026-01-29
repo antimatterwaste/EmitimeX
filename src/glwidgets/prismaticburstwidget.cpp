@@ -209,9 +209,7 @@ PrismaticBurstWidget::PrismaticBurstWidget(QWidget *parent)
       m_textureSize(0) {
   setAttribute(Qt::WA_TranslucentBackground);
 
-  connect(m_timer, &QTimer::timeout, this,
-          static_cast<void (QWidget::*)()>(&QWidget::update));
-  //    m_timer->start(16); // 大约60 FPS
+  connect(m_timer, &QTimer::timeout, [&]() { update(); });
 
   // 初始化纹理数据
   m_textureSize = 64 * 4;  // 最多支持64种颜色，每种颜色4个分量
