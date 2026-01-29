@@ -31,7 +31,7 @@ class NahWidget : public QWidget {
  private:
   QString user_input_cb_uuid_{""};
   int trigger_step_{0};
-  const int trigger_total_steps_{5};
+  const int trigger_total_steps_{20};
   QTimer* trigger_timer_{nullptr};
   bool trigger_{false};
   bool locked_{false};
