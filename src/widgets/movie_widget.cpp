@@ -2,11 +2,13 @@
 #include <QDebug>
 #include <QGraphicsView>
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QMediaMetaData>
 #include <QMediaPlayer>
 #include <QMediaPlaylist>
 #include <QPainter>
 #include <QVideoWidget>
+#include "glwidgets/prismaticburstwidget.h"
 #include "utils/tools.h"
 
 MovieWidget::MovieWidget(QWidget* parent) : QWidget(parent) { init(); }
@@ -15,6 +17,13 @@ void MovieWidget::start() {
   if (video_widget_) {
     video_widget_->show();
   }
+  if (gl_widget_) {
+    gl_widget_->hide();
+  }
+  if (tip_label_) {
+    tip_label_->hide();
+  }
+
   if (media_player_) {
     media_player_->play();
   }
@@ -23,14 +32,28 @@ void MovieWidget::start() {
 void MovieWidget::paintEvent(QPaintEvent* event) {
   Q_UNUSED(event)
   QPainter painter(this);
-  painter.fillRect(rect(), QColor("#011911"));
-  painter.setPen(QColor("#2DFF90"));
-  QFont font;
-  font.setFamily("Microsoft Yahei");
-  font.setPixelSize(27);
-  font.setLetterSpacing(QFont::AbsoluteSpacing, 1);
-  painter.setFont(font);
-  painter.drawText(rect(), Qt::AlignCenter, "Click to open.");
+  painter.fillRect(rect(), Qt::black);
+}
+
+void MovieWidget::showEvent(QShowEvent* event) {
+  Q_UNUSED(event)
+  if (cursor_op_timer_ && !cursor_op_timer_->isActive()) {
+    cursor_op_timer_->start(16);
+  }
+  cursor_pos_before_control_ = QCursor::pos();
+  fade_step_ = fade_total_steps_;
+  if (cover_label_) {
+    cover_label_->show();
+    cover_label_->setStyleSheet("background-color:black");
+  }
+}
+
+void MovieWidget::hideEvent(QHideEvent* event) {
+  Q_UNUSED(event)
+  if (cursor_op_timer_ && cursor_op_timer_->isActive()) {
+    cursor_op_timer_->stop();
+  }
+  QCursor::setPos(cursor_pos_before_control_);
 }
 
 void MovieWidget::init() {
@@ -43,10 +66,40 @@ void MovieWidget::init() {
   setWindowFlags(Qt::FramelessWindowHint | Qt::Tool | Qt::WindowStaysOnTopHint);
 
   {
+    gl_widget_ = new PrismaticBurstWidget(this);
+    gl_widget_->setFixedSize(size());
+    gl_widget_->move((width() - gl_widget_->width()) / 2,
+                     (height() - gl_widget_->height()) / 2);
+  }
+  {
+    tip_label_ = new QLabel(this);
+    tip_label_->setFixedSize(size());
+  }
+  {
+    cover_label_ = new QLabel(this);
+    cover_label_->setFixedSize(size());
+    cover_label_->setStyleSheet("background-color:rgba(0, 0, 0, 255)");
+  }
+  {
+    cursor_op_timer_ = new QTimer(this);
+    connect(cursor_op_timer_, &QTimer::timeout, this,
+            &MovieWidget::handle_cursor_op_timer_timeout);
+  }
+
+  gl_widget_->show();
+  tip_label_->show();
+  tip_label_->raise();
+  cover_label_->show();
+  cover_label_->raise();
+  set_tip("Click to open.");
+}
+
+void MovieWidget::handle_click() {
+  if (!video_widget_) {
     video_widget_ = new QVideoWidget(this);
     video_widget_->setFixedSize(size());
   }
-  {
+  if (!play_list_) {
     play_list_ = new QMediaPlaylist(this);
     play_list_->setPlaybackMode(QMediaPlaylist::Loop);
     play_list_->clear();
@@ -54,11 +107,44 @@ void MovieWidget::init() {
         QUrl("D:/Projects/z_debug/Emitime/build-Emitime-Release/release/"
              "resources/media/notice_panel/video.mp4"));
   }
-  {
+  if (!media_player_) {
     media_player_ = new QMediaPlayer(this);
     media_player_->setVideoOutput(video_widget_);
     media_player_->setPlaylist(play_list_);
   }
+}
 
-  video_widget_->hide();
+void MovieWidget::set_tip(const QString& tip) {
+  if (!tip_label_) {
+    return;
+  }
+  QPixmap pix(tip_label_->size());
+  pix.fill(Qt::transparent);
+
+  QPainter painter(&pix);
+  painter.setRenderHint(QPainter::Antialiasing);
+  painter.setPen(Qt::white);
+  QFont font;
+  font.setFamily("microsoft yahei");
+  font.setPixelSize(36);
+  painter.setFont(font);
+  painter.drawText(pix.rect(), Qt::AlignCenter, tip);
+  tip_label_->setPixmap(pix);
+}
+
+void MovieWidget::handle_cursor_op_timer_timeout() {
+  if (QCursor::pos() != QPoint(width(), height())) {
+    QCursor::setPos(width(), height());
+  }
+  if (fade_step_ >= 0) {
+    --fade_step_;
+  }
+  if (fade_step_ < 0 && cover_label_) {
+    cover_label_->hide();
+  }
+  if (fade_step_ >= 0 && cover_label_) {
+    int alpha = fade_step_ * 255. / fade_total_steps_;
+    QString style = QString("background-color:rgba(0, 0, 0, %1)").arg(alpha);
+    cover_label_->setStyleSheet(style);
+  }
 }
