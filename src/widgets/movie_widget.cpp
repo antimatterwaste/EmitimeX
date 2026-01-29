@@ -32,14 +32,7 @@ void MovieWidget::start() {
 void MovieWidget::paintEvent(QPaintEvent* event) {
   Q_UNUSED(event)
   QPainter painter(this);
-  painter.fillRect(rect(), QColor("#011911"));
-  painter.setPen(QColor("#2DFF90"));
-  QFont font;
-  font.setFamily("Microsoft Yahei");
-  font.setPixelSize(27);
-  font.setLetterSpacing(QFont::AbsoluteSpacing, 1);
-  painter.setFont(font);
-  painter.drawText(rect(), Qt::AlignCenter, "Click to open.");
+  painter.fillRect(rect(), Qt::black);
 }
 
 void MovieWidget::showEvent(QShowEvent* event) {
@@ -70,7 +63,8 @@ void MovieWidget::init() {
   {
     gl_widget_ = new PrismaticBurstWidget(this);
     gl_widget_->setFixedSize(size());
-    gl_widget_->move(0, 0);
+    gl_widget_->move((width() - gl_widget_->width()) / 2,
+                     (height() - gl_widget_->height()) / 2);
   }
   {
     tip_label_ = new QLabel(this);
