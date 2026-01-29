@@ -41,6 +41,11 @@ void MovieWidget::showEvent(QShowEvent* event) {
     cursor_op_timer_->start(16);
   }
   cursor_pos_before_control_ = QCursor::pos();
+  fade_step_ = fade_total_steps_;
+  if (cover_label_) {
+    cover_label_->show();
+    cover_label_->setStyleSheet("background-color:black");
+  }
 }
 
 void MovieWidget::hideEvent(QHideEvent* event) {
@@ -71,6 +76,11 @@ void MovieWidget::init() {
     tip_label_->setFixedSize(size());
   }
   {
+    cover_label_ = new QLabel(this);
+    cover_label_->setFixedSize(size());
+    cover_label_->setStyleSheet("background-color:rgba(0, 0, 0, 255)");
+  }
+  {
     cursor_op_timer_ = new QTimer(this);
     connect(cursor_op_timer_, &QTimer::timeout, this,
             &MovieWidget::handle_cursor_op_timer_timeout);
@@ -79,6 +89,8 @@ void MovieWidget::init() {
   gl_widget_->show();
   tip_label_->show();
   tip_label_->raise();
+  cover_label_->show();
+  cover_label_->raise();
   set_tip("Click to open.");
 }
 
@@ -123,5 +135,16 @@ void MovieWidget::set_tip(const QString& tip) {
 void MovieWidget::handle_cursor_op_timer_timeout() {
   if (QCursor::pos() != QPoint(width(), height())) {
     QCursor::setPos(width(), height());
+  }
+  if (fade_step_ >= 0) {
+    --fade_step_;
+  }
+  if (fade_step_ < 0 && cover_label_) {
+    cover_label_->hide();
+  }
+  if (fade_step_ >= 0 && cover_label_) {
+    int alpha = fade_step_ * 255. / fade_total_steps_;
+    QString style = QString("background-color:rgba(0, 0, 0, %1)").arg(alpha);
+    cover_label_->setStyleSheet(style);
   }
 }

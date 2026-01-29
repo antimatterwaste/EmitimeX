@@ -42,6 +42,9 @@ class MovieWidget : public QWidget {
   QLabel* tip_label_{nullptr};
   QTimer* cursor_op_timer_{nullptr};
   QPoint cursor_pos_before_control_{0, 0};
+  QLabel* cover_label_{nullptr};
+  const int fade_total_steps_{50};
+  int fade_step_{fade_total_steps_};
 };
 
 //////////////////////////////////////////////////////////////////////////////

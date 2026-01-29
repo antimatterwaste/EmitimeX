@@ -326,14 +326,14 @@ void MainWidget::begin_phase() {
   } else if (NAH == target_mode_ && nah_widget_) {
     target_geometry_ = QRectF(QPoint(0, 0), Tools::desktop_size());
   } else if (MOVIE == target_mode_ && movie_widget_) {
-    target_geometry_ = QRectF(-1, -1, 1, 1);
+    target_geometry_ = QRectF(Tools::desktop_size().width(), 0, 2, 2);
   } else {
     target_geometry_ = QRectF(0, 0, 0, 0);
   }
 
   phase_steps_ = 5;
 
-  if (LOCK == target_mode_) {
+  if (LOCK == target_mode_ || MOVIE == target_mode_) {
     phase_steps_ = 1;
   }
 
