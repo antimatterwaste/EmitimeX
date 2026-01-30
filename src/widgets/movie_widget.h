@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////////////
 
 #include <QWidget>
+#include "utils/hook.h"
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -22,7 +23,9 @@ class MovieWidget : public QWidget {
  public:
   explicit MovieWidget(QWidget* parent = nullptr);
   void start();
+  void handle_user_input(WPARAM wParam);
 
+ protected:
   void paintEvent(QPaintEvent* event);
   void showEvent(QShowEvent* event);
   void hideEvent(QHideEvent* event);
@@ -31,7 +34,7 @@ class MovieWidget : public QWidget {
   void init();
   void handle_click();
   void set_tip(const QString& tip);
-  void handle_cursor_op_timer_timeout();
+  void handle_timer_timeout();
 
  private:
   bool inited_{false};
@@ -40,11 +43,14 @@ class MovieWidget : public QWidget {
   QMediaPlaylist* play_list_{nullptr};
   PrismaticBurstWidget* gl_widget_{nullptr};
   QLabel* tip_label_{nullptr};
-  QTimer* cursor_op_timer_{nullptr};
-  QPoint cursor_pos_before_control_{0, 0};
+  QTimer* cursor_hide_timer_{nullptr};
+  QPoint cursor_pos_before_hide_{0, 0};
+  bool hide_cursor_{true};
   QLabel* cover_label_{nullptr};
   const int fade_total_steps_{50};
   int fade_step_{fade_total_steps_};
+  qint64 mouse_wheel_cmd_activate_msec_{0};
+  qint64 free_cursor_time_msec_{0};
 };
 
 //////////////////////////////////////////////////////////////////////////////

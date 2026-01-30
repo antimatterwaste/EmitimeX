@@ -29,6 +29,41 @@ void MovieWidget::start() {
   }
 }
 
+void MovieWidget::handle_user_input(WPARAM wParam) {
+  if (!isVisible()) {
+    return;
+  }
+
+  qint64 current_msec = QDateTime::currentDateTime().toMSecsSinceEpoch();
+  constexpr qint64 k_interval = 2000;
+
+  // 数据异常;
+  if (current_msec < mouse_wheel_cmd_activate_msec_) {
+    mouse_wheel_cmd_activate_msec_ = 0;
+    return;
+  }
+
+  do {  // 处理超时情况;
+    if (current_msec - mouse_wheel_cmd_activate_msec_ <= k_interval) {
+      break;
+    }
+    // 超时非激活按钮忽略;
+    if (wParam != WM_MBUTTONDOWN) {
+      return;
+    }
+    mouse_wheel_cmd_activate_msec_ = current_msec;
+    return;
+  } while (0);
+
+  //有效时间内, 允许操作;
+  bool valid_cmd = false;
+
+  // 已经操作过, 重置激活时间;
+  if (valid_cmd) {
+    mouse_wheel_cmd_activate_msec_ = 0;
+  }
+}
+
 void MovieWidget::paintEvent(QPaintEvent* event) {
   Q_UNUSED(event)
   QPainter painter(this);
@@ -37,10 +72,10 @@ void MovieWidget::paintEvent(QPaintEvent* event) {
 
 void MovieWidget::showEvent(QShowEvent* event) {
   Q_UNUSED(event)
-  if (cursor_op_timer_ && !cursor_op_timer_->isActive()) {
-    cursor_op_timer_->start(16);
+  if (cursor_hide_timer_ && !cursor_hide_timer_->isActive()) {
+    cursor_hide_timer_->start(16);
   }
-  cursor_pos_before_control_ = QCursor::pos();
+  cursor_pos_before_hide_ = QCursor::pos();
   fade_step_ = fade_total_steps_;
   if (cover_label_) {
     cover_label_->show();
@@ -50,10 +85,10 @@ void MovieWidget::showEvent(QShowEvent* event) {
 
 void MovieWidget::hideEvent(QHideEvent* event) {
   Q_UNUSED(event)
-  if (cursor_op_timer_ && cursor_op_timer_->isActive()) {
-    cursor_op_timer_->stop();
+  if (cursor_hide_timer_ && cursor_hide_timer_->isActive()) {
+    cursor_hide_timer_->stop();
   }
-  QCursor::setPos(cursor_pos_before_control_);
+  QCursor::setPos(cursor_pos_before_hide_);
 }
 
 void MovieWidget::init() {
@@ -82,9 +117,9 @@ void MovieWidget::init() {
     cover_label_->setStyleSheet("background-color:rgba(0, 0, 0, 255)");
   }
   {
-    cursor_op_timer_ = new QTimer(this);
-    connect(cursor_op_timer_, &QTimer::timeout, this,
-            &MovieWidget::handle_cursor_op_timer_timeout);
+    cursor_hide_timer_ = new QTimer(this);
+    connect(cursor_hide_timer_, &QTimer::timeout, this,
+            &MovieWidget::handle_timer_timeout);
   }
 
   gl_widget_->show();
@@ -133,8 +168,8 @@ void MovieWidget::set_tip(const QString& tip) {
   tip_label_->setPixmap(pix);
 }
 
-void MovieWidget::handle_cursor_op_timer_timeout() {
-  if (QCursor::pos() != QPoint(width(), height())) {
+void MovieWidget::handle_timer_timeout() {
+  if (hide_cursor_ && QCursor::pos() != QPoint(width(), height())) {
     QCursor::setPos(width(), height());
   }
   if (fade_step_ >= 0) {
