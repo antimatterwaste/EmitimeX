@@ -1,5 +1,6 @@
 #include "movie_widget.h"
 #include <QDebug>
+#include <QDir>
 #include <QGraphicsView>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -30,12 +31,11 @@ void MovieWidget::start() {
 }
 
 void MovieWidget::handle_user_input(WPARAM wParam) {
-  if (!isVisible()) {
+  if (!isVisible() || WM_MOUSEMOVE == wParam) {
     return;
   }
-
   qint64 current_msec = QDateTime::currentDateTime().toMSecsSinceEpoch();
-  constexpr qint64 k_interval = 2000;
+  constexpr qint64 k_interval = 3000;
 
   // 数据异常;
   if (current_msec < mouse_wheel_cmd_activate_msec_) {
@@ -52,16 +52,24 @@ void MovieWidget::handle_user_input(WPARAM wParam) {
       return;
     }
     mouse_wheel_cmd_activate_msec_ = current_msec;
+    set_tip("Listen");
     return;
   } while (0);
 
   //有效时间内, 允许操作;
   bool valid_cmd = false;
 
-  // 已经操作过, 重置激活时间;
-  if (valid_cmd) {
-    mouse_wheel_cmd_activate_msec_ = 0;
+  if (WM_LBUTTONDOWN == wParam) {
+    set_tip("Left");
   }
+  if (WM_RBUTTONDOWN == wParam) {
+    set_tip("Right");
+  }
+
+  //  // 已经操作过, 重置激活时间;
+  //  if (valid_cmd) {
+  //    mouse_wheel_cmd_activate_msec_ = 0;
+  //  }
 }
 
 void MovieWidget::paintEvent(QPaintEvent* event) {
@@ -127,7 +135,7 @@ void MovieWidget::init() {
   tip_label_->raise();
   cover_label_->show();
   cover_label_->raise();
-  set_tip("Click to open.");
+  set_tip("Locked");
 }
 
 void MovieWidget::handle_click() {
@@ -182,5 +190,10 @@ void MovieWidget::handle_timer_timeout() {
     int alpha = fade_step_ * 255. / fade_total_steps_;
     QString style = QString("background-color:rgba(0, 0, 0, %1)").arg(alpha);
     cover_label_->setStyleSheet(style);
+  }
+  qint64 current = QDateTime::currentDateTime().toMSecsSinceEpoch();
+  bool locked = current - mouse_wheel_cmd_activate_msec_ > 3000;
+  if (locked) {
+    set_tip("Locked");
   }
 }

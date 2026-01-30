@@ -376,7 +376,7 @@ void MainWidget::handle_input_hook(int code, WPARAM wParam, LPARAM lParam) {
 
   qint64 current_msec = QDateTime::currentDateTime().toMSecsSinceEpoch();
 
-  qint64 k_interval = 2000;
+  constexpr qint64 k_interval = 1000;
 
   if (current_msec < mouse_wheel_cmd_activate_msec_) {
     mouse_wheel_cmd_activate_msec_ = 0;
