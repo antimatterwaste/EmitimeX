@@ -127,7 +127,7 @@ void MovieWidget::set_tip(const QString& tip) {
   painter.setPen(Qt::white);
   QFont font;
   font.setFamily("microsoft yahei");
-  font.setPixelSize(36);
+  font.setPixelSize(50);
   painter.setFont(font);
   painter.drawText(pix.rect(), Qt::AlignCenter, tip);
   tip_label_->setPixmap(pix);
