@@ -82,6 +82,7 @@ class MainWidget : public QWidget {
   QPoint last_cursor_pos_{0, 0};
   bool move_horizontal_;
   bool inited_{false};
+  qint64 mouse_wheel_cmd_activate_msec_{0};
 };
 typedef QPointer<MainWidget> MainPanelPtr;
 

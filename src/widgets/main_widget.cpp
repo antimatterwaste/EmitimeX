@@ -358,15 +358,39 @@ void MainWidget::handle_cmd_widget_toggle_bg() {
 
 void MainWidget::handle_input_hook(int code, WPARAM wParam, LPARAM lParam) {
   Q_UNUSED(lParam)
-  if (current_mode() == LOCK || current_mode() == NAH) {
+
+  // 锁定模式下不理会输入;
+  if (current_mode() == LOCK || current_mode() == NAH || code != HC_ACTION) {
     return;
   }
-  if (code != HC_ACTION || wParam != WM_MBUTTONDOWN) {
+
+  // MainWidget里只允许滚轮点击;
+  if (wParam != WM_MBUTTONDOWN) {
     return;
   }
+
+  qint64 current_msec = QDateTime::currentDateTime().toMSecsSinceEpoch();
+
+  qint64 k_interval = 2000;
+
+  if (current_msec < mouse_wheel_cmd_activate_msec_) {
+    mouse_wheel_cmd_activate_msec_ = 0;
+    return;
+  }
+
+  // 超过指定时间, 视为激活操作;
+  if (current_msec - mouse_wheel_cmd_activate_msec_ > k_interval) {
+    mouse_wheel_cmd_activate_msec_ = current_msec;
+    return;
+  }
+
+  //指定时间内, 允许操作;
   if (current_mode() != MOVIE) {
     change_mode(MOVIE);
   } else {
     change_mode(TIME);
   }
+
+  // 已经操作过, 重置激活时间;
+  mouse_wheel_cmd_activate_msec_ = 0;
 }
