@@ -56,7 +56,6 @@ void MainWidget::init() {
 
   setFixedSize(370, 58);
   move(desktop_size.width() - width(), 0);
-  show();
 
   target_geometry_ = geometry();
 
@@ -78,34 +77,15 @@ void MainWidget::start() {
 
 void MainWidget::timerEvent(QTimerEvent* event) {
   Q_UNUSED(event)
-  if (!isVisible()) {
-    return;
-  }
-  QRect time_widget_hide_rect =
-      QRect(Tools::desktop_size().width() - 370, 0, 370, 58)
-          .adjusted(-5, 0, 10, 0);
-  if (!time_widget_hide_rect.contains(QCursor::pos())) {
-    last_cursor_pos_ = QCursor::pos();
-  }
-  if (current_mode() == TIME &&
-      !time_widget_hide_rect.contains(QCursor::pos())) {
-    if (pos() != QPoint(Tools::desktop_size().width() - 370, 0)) {
-      move(Tools::desktop_size().width() - 370, 0);
+  do {  // TimeWidget鼠标检测;
+    if (current_mode() != TIME) {
+      break;
     }
-  }
-  if (current_mode() == TIME &&
-      time_widget_hide_rect.contains(QCursor::pos())) {
-    move_horizontal_ = (last_cursor_pos_.y() < 58);
-    int move_x, move_y;
-    if (move_horizontal_) {
-      move_y = 0;
-      move_x = QCursor::pos().x() + 5;
-    } else {
-      move_x = Tools::desktop_size().width() - 370;
-      move_y = QCursor::pos().y() - 58;
+    if (!phasing()) {
+      bool show = !geometry().contains(QCursor::pos());
+      setVisible(show);
     }
-    move(move_x, move_y);
-  }
+  } while (0);
 
   do {
     if (current_mode() != CMD) {
@@ -143,6 +123,11 @@ void MainWidget::timerEvent(QTimerEvent* event) {
 
   if (current_mode() == TIME) {
     set_to_page(TIME);
+  }
+
+  if (current_mode() == TIME &&
+      pos() != QPoint(Tools::desktop_size().width() - 370, 0)) {
+    move(QPoint(Tools::desktop_size().width() - 370, 0));
   }
 
   if (phasing()) {
