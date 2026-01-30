@@ -5,7 +5,7 @@
 #include <QList>
 #include <QMouseEvent>
 #include <QOpenGLBuffer>
-#include <QOpenGLFunctions_3_3_Core>
+#include <QOpenGLFunctions>
 #include <QOpenGLShaderProgram>
 #include <QOpenGLTexture>
 #include <QOpenGLVertexArrayObject>
@@ -14,7 +14,7 @@
 #include <QWheelEvent>
 
 class PrismaticBurstWidget : public QOpenGLWidget,
-                             protected QOpenGLFunctions_3_3_Core {
+                             protected QOpenGLFunctions {
   Q_OBJECT
 
  public:
