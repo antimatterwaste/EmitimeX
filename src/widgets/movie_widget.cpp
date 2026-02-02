@@ -21,8 +21,8 @@ void MovieWidget::start() {
   if (gl_widget_) {
     gl_widget_->hide();
   }
-  if (tip_label_) {
-    tip_label_->hide();
+  if (indicator_widget_) {
+    indicator_widget_->hide();
   }
 
   if (media_player_) {
@@ -35,7 +35,7 @@ void MovieWidget::handle_user_input(WPARAM wParam) {
     return;
   }
   qint64 current_msec = QDateTime::currentDateTime().toMSecsSinceEpoch();
-  constexpr qint64 k_interval = 3000;
+  constexpr qint64 valid_op_interval_ = 1000;
 
   // 数据异常;
   if (current_msec < mouse_wheel_cmd_activate_msec_) {
@@ -44,7 +44,7 @@ void MovieWidget::handle_user_input(WPARAM wParam) {
   }
 
   do {  // 处理超时情况;
-    if (current_msec - mouse_wheel_cmd_activate_msec_ <= k_interval) {
+    if (current_msec - mouse_wheel_cmd_activate_msec_ <= valid_op_interval_) {
       break;
     }
     // 超时非激活按钮忽略;
@@ -52,7 +52,6 @@ void MovieWidget::handle_user_input(WPARAM wParam) {
       return;
     }
     mouse_wheel_cmd_activate_msec_ = current_msec;
-    set_tip("Listen");
     return;
   } while (0);
 
@@ -60,16 +59,15 @@ void MovieWidget::handle_user_input(WPARAM wParam) {
   bool valid_cmd = false;
 
   if (WM_LBUTTONDOWN == wParam) {
-    set_tip("Left");
+    valid_cmd = true;
   }
   if (WM_RBUTTONDOWN == wParam) {
-    set_tip("Right");
+    valid_cmd = true;
   }
 
-  //  // 已经操作过, 重置激活时间;
-  //  if (valid_cmd) {
-  //    mouse_wheel_cmd_activate_msec_ = 0;
-  //  }
+  if (valid_cmd) {
+    mouse_wheel_cmd_activate_msec_ = current_msec;
+  }
 }
 
 void MovieWidget::paintEvent(QPaintEvent* event) {
@@ -85,9 +83,9 @@ void MovieWidget::showEvent(QShowEvent* event) {
   }
   cursor_pos_before_hide_ = QCursor::pos();
   fade_step_ = fade_total_steps_;
-  if (cover_label_) {
-    cover_label_->show();
-    cover_label_->setStyleSheet("background-color:black");
+  if (fade_label_) {
+    fade_label_->show();
+    fade_label_->setStyleSheet("background-color:black");
   }
 }
 
@@ -116,13 +114,13 @@ void MovieWidget::init() {
     gl_widget_->setSpeed(.7f);
   }
   {
-    tip_label_ = new QLabel(this);
-    tip_label_->setFixedSize(size());
+    indicator_widget_ = new IndicatorWidget(this);
+    indicator_widget_->setFixedSize(size());
   }
   {
-    cover_label_ = new QLabel(this);
-    cover_label_->setFixedSize(size());
-    cover_label_->setStyleSheet("background-color:rgba(0, 0, 0, 255)");
+    fade_label_ = new QLabel(this);
+    fade_label_->setFixedSize(size());
+    fade_label_->setStyleSheet("background-color:rgba(0, 0, 0, 255)");
   }
   {
     cursor_hide_timer_ = new QTimer(this);
@@ -131,11 +129,12 @@ void MovieWidget::init() {
   }
 
   gl_widget_->show();
-  tip_label_->show();
-  tip_label_->raise();
-  cover_label_->show();
-  cover_label_->raise();
-  set_tip("Locked");
+
+  indicator_widget_->show();
+  indicator_widget_->raise();
+
+  fade_label_->show();
+  fade_label_->raise();
 }
 
 void MovieWidget::handle_click() {
@@ -158,24 +157,6 @@ void MovieWidget::handle_click() {
   }
 }
 
-void MovieWidget::set_tip(const QString& tip) {
-  if (!tip_label_) {
-    return;
-  }
-  QPixmap pix(tip_label_->size());
-  pix.fill(Qt::transparent);
-
-  QPainter painter(&pix);
-  painter.setRenderHint(QPainter::Antialiasing);
-  painter.setPen(Qt::white);
-  QFont font;
-  font.setFamily("microsoft yahei");
-  font.setPixelSize(50);
-  painter.setFont(font);
-  painter.drawText(pix.rect(), Qt::AlignCenter, tip);
-  tip_label_->setPixmap(pix);
-}
-
 void MovieWidget::handle_timer_timeout() {
   if (hide_cursor_ && QCursor::pos() != QPoint(width(), height())) {
     QCursor::setPos(width(), height());
@@ -183,17 +164,99 @@ void MovieWidget::handle_timer_timeout() {
   if (fade_step_ >= 0) {
     --fade_step_;
   }
-  if (fade_step_ < 0 && cover_label_) {
-    cover_label_->hide();
+  if (fade_step_ < 0 && fade_label_) {
+    fade_label_->hide();
   }
-  if (fade_step_ >= 0 && cover_label_) {
+  if (fade_step_ >= 0 && fade_label_) {
     int alpha = fade_step_ * 255. / fade_total_steps_;
     QString style = QString("background-color:rgba(0, 0, 0, %1)").arg(alpha);
-    cover_label_->setStyleSheet(style);
+    fade_label_->setStyleSheet(style);
   }
   qint64 current = QDateTime::currentDateTime().toMSecsSinceEpoch();
-  bool locked = current - mouse_wheel_cmd_activate_msec_ > 3000;
-  if (locked) {
-    set_tip("Locked");
+}
+
+IndicatorWidget::IndicatorWidget(QWidget* parent) : QWidget(parent) {
+  init(parent->size());
+}
+
+IndicatorWidget::~IndicatorWidget() {}
+
+void IndicatorWidget::init(const QSize& size) {
+  setFixedSize(size);
+  if (!timer_) {
+    timer_ = new QTimer(this);
+    connect(timer_, &QTimer::timeout, this, &IndicatorWidget::handle_timeout);
   }
+  if (!op_label_) {
+    op_label_ = new QLabel(this);
+    op_label_->setFixedSize(600, 300);
+    op_label_->move((width() - op_label_->width()) / 2,
+                    (height() - op_label_->height()) / 2);
+    op_label_->setAlignment(Qt::AlignCenter);
+  }
+  if (!lock_label_) {
+    lock_label_ = new QLabel(this);
+    lock_label_->setFixedSize(20, 20);
+    lock_label_->move(width() - lock_label_->width() - 10,
+                      height() - lock_label_->height() - 10);
+  }
+  set_lock_status(true);
+
+  op_label_->show();
+  lock_label_->show();
+
+  timer_->start(16);
+}
+
+void IndicatorWidget::handle_timeout() {
+  bool show_op_label = fade_step_ >= 0;
+  if (op_label_ && (show_op_label ^ op_label_->isVisible())) {
+    op_label_->setVisible(show_op_label);
+  }
+  if (!show_op_label) {
+    return;
+  }
+  double alpha = fade_step_ / total_fade_steps_ * 1.;
+  op_label_->setWindowOpacity(alpha);
+}
+
+void IndicatorWidget::set_lock_status(bool locked) {
+  if (!lock_label_) {
+    return;
+  }
+  QPixmap pix(lock_label_->size());
+  pix.fill(Qt::transparent);
+  QPainter painter(&pix);
+  painter.setRenderHint(QPainter::Antialiasing);
+  painter.setPen(Qt::NoPen);
+  painter.setBrush(locked ? Qt::red : Qt::green);
+  painter.drawRoundedRect(pix.rect(), pix.width() / 2, pix.height() / 2);
+  lock_label_->setPixmap(pix);
+}
+
+void IndicatorWidget::operate(IndicatorWidget::OperateType type) {
+  if (!op_label_) {
+    return;
+  }
+  fade_step_ = total_fade_steps_;
+
+  QPixmap pix(150, 150);
+  pix.fill(Qt::transparent);
+  QPainter painter(&pix);
+  painter.setRenderHint(QPainter::Antialiasing);
+  painter.setPen(Qt::NoPen);
+  painter.setBrush(Qt::white);
+
+  if (type == PAUSE) {
+    painter.drawRect(30, 0, 30, 150);
+    painter.drawRect(90, 0, 30, 150);
+  }
+  if (type == PLAY) {
+    QPolygon polygon;
+    int points[] = {30, 0, 120, 75, 30, 150};
+    polygon.setPoints(3, points);
+    painter.drawPolygon(polygon);
+  }
+
+  op_label_->setPixmap(pix);
 }
