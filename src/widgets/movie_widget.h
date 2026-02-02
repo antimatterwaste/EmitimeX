@@ -76,11 +76,11 @@ class IndicatorWidget : public QWidget {
   explicit IndicatorWidget(QWidget* parent = nullptr);
   ~IndicatorWidget();
   void operate(OperateType type);
+  void set_lock_status(bool locked);
 
  private:
   void init(const QSize& size);
   void handle_timeout();
-  void set_lock_status(bool locked);
 
  private:
   const int total_fade_steps_{10};

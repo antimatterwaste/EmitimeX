@@ -31,7 +31,7 @@ void MovieWidget::start() {
 }
 
 void MovieWidget::handle_user_input(WPARAM wParam) {
-  if (!isVisible() || WM_MOUSEMOVE == wParam) {
+  if (!isVisible() || WM_MOUSEMOVE == wParam || !indicator_widget_) {
     return;
   }
   qint64 current_msec = QDateTime::currentDateTime().toMSecsSinceEpoch();
@@ -52,6 +52,9 @@ void MovieWidget::handle_user_input(WPARAM wParam) {
       return;
     }
     mouse_wheel_cmd_activate_msec_ = current_msec;
+    if (indicator_widget_) {
+      indicator_widget_->set_lock_status(false);
+    }
     return;
   } while (0);
 
@@ -59,9 +62,11 @@ void MovieWidget::handle_user_input(WPARAM wParam) {
   bool valid_cmd = false;
 
   if (WM_LBUTTONDOWN == wParam) {
+    indicator_widget_->operate(IndicatorWidget::PAUSE);
     valid_cmd = true;
   }
   if (WM_RBUTTONDOWN == wParam) {
+    indicator_widget_->operate(IndicatorWidget::PLAY);
     valid_cmd = true;
   }
 
@@ -173,6 +178,10 @@ void MovieWidget::handle_timer_timeout() {
     fade_label_->setStyleSheet(style);
   }
   qint64 current = QDateTime::currentDateTime().toMSecsSinceEpoch();
+  bool locked = current - mouse_wheel_cmd_activate_msec_ > valid_op_interval_;
+  if (locked && indicator_widget_) {
+    indicator_widget_->set_lock_status(true);
+  }
 }
 
 IndicatorWidget::IndicatorWidget(QWidget* parent) : QWidget(parent) {
@@ -214,10 +223,15 @@ void IndicatorWidget::handle_timeout() {
     op_label_->setVisible(show_op_label);
   }
   if (!show_op_label) {
+    if (timer_ && timer_->isActive()) {
+      timer_->stop();
+    }
+
     return;
   }
   double alpha = fade_step_ / total_fade_steps_ * 1.;
   op_label_->setWindowOpacity(alpha);
+  --fade_step_;
 }
 
 void IndicatorWidget::set_lock_status(bool locked) {
@@ -259,4 +273,8 @@ void IndicatorWidget::operate(IndicatorWidget::OperateType type) {
   }
 
   op_label_->setPixmap(pix);
+
+  if (timer_ && !timer_->isActive()) {
+    timer_->start(16);
+  }
 }
