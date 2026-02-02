@@ -17,6 +17,7 @@ class LockWidget;
 class BlurWindow;
 class CalendarWidget;
 class NahWidget;
+class MovieWidget;
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -31,6 +32,7 @@ class MainWidget : public QWidget {
     LOCK = 3,
     CALENDAR = 4,
     NAH = 5,
+    MOVIE = 6,
   };
   explicit MainWidget(QWidget* parent = nullptr);
   ~MainWidget();
@@ -51,7 +53,7 @@ class MainWidget : public QWidget {
   Mode current_mode() const;
   Mode target_mode() const;
   void init();
-  void check_geometry();
+  void change_geometry();
   bool phasing() const;
   void set_to_page(Mode current_mode);
   void page_react();
@@ -67,6 +69,7 @@ class MainWidget : public QWidget {
   LockWidget* lock_widget_{nullptr};
   CalendarWidget* calendar_widget_{nullptr};
   NahWidget* nah_widget_{nullptr};
+  MovieWidget* movie_widget_{nullptr};
   QRectF current_geometry_;
   QRectF target_geometry_;
   QRectF geometry_diff_{0, 0, 0, 0};
@@ -77,6 +80,7 @@ class MainWidget : public QWidget {
   QMap<Mode, int> mode_index_map_;
   bool show_blur_window_{false};
   bool inited_{false};
+  qint64 mouse_wheel_cmd_activate_msec_{0};
 };
 typedef QPointer<MainWidget> MainPanelPtr;
 

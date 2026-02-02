@@ -1,4 +1,4 @@
-QT       += core gui sql
+QT       += core gui sql multimedia multimediawidgets
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -10,6 +10,7 @@ HEADERS += \
     $$PWD/cmd_widget.h \
     $$PWD/lock_widget.h \
     $$PWD/main_widget.h \
+    $$PWD/movie_indicator_widget.h \
     $$PWD/rounded_rect_noise_widget.h \
     $$PWD/time_widget.h \
     $$PWD/calculate_engine.h \
@@ -20,6 +21,7 @@ HEADERS += \
     $$PWD/calendar_widget.h \
     $$PWD/click_label.h \
     $$PWD/nah_widget.h \
+    $$PWD/movie_widget.h \
     
 SOURCES += \
     $$PWD/bg_blur_widget.cpp \
@@ -27,6 +29,7 @@ SOURCES += \
     $$PWD/cmd_widget.cpp \
     $$PWD/lock_widget.cpp \
     $$PWD/main_widget.cpp \
+    $$PWD/movie_indicator_widget.cpp \
     $$PWD/rounded_rect_noise_widget.cpp \
     $$PWD/time_widget.cpp \
     $$PWD/calculate_engine.cpp \
@@ -37,6 +40,7 @@ SOURCES += \
     $$PWD/calendar_widget.cpp \
     $$PWD/click_label.cpp \
     $$PWD/nah_widget.cpp \
+    $$PWD/movie_widget.cpp \
 
 INCLUDEPATH += \
     $$PWD/../ \

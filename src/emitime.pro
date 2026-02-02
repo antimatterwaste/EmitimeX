@@ -14,6 +14,7 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 include($$PWD/hub/hub.pri)
 include($$PWD/utils/utils.pri)
 include($$PWD/widgets/widgets.pri)
+include($$PWD/glwidgets/glwidgets.pri)
 
 RC_ICONS += \
         $$PWD/../resources/icons/app_icon_dark.ico

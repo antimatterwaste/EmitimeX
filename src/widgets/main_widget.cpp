@@ -10,6 +10,7 @@
 #include "calendar_widget.h"
 #include "cmd_widget.h"
 #include "lock_widget.h"
+#include "movie_widget.h"
 #include "nah_widget.h"
 #include "rounded_rect_noise_widget.h"
 #include "time_widget.h"
@@ -33,24 +34,40 @@ void MainWidget::init() {
   setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
   setAttribute(Qt::WA_TranslucentBackground);
 
-  ptr_time_framer_ = new TimeWidget(this);
-  add_page(TIME, ptr_time_framer_);
+  {
+    ptr_time_framer_ = new TimeWidget(this);
+    add_page(TIME, ptr_time_framer_);
+  }
 
-  cmd_widget_ = new CmdWidget(this);
-  connect(cmd_widget_, &CmdWidget::kill_app_signal, this,
-          &MainWidget::kill_app_signal);
-  connect(cmd_widget_, &CmdWidget::toggle_background_blur, this,
-          &MainWidget::handle_cmd_widget_toggle_bg);
-  add_page(CMD, cmd_widget_);
+  {
+    cmd_widget_ = new CmdWidget(this);
+    connect(cmd_widget_, &CmdWidget::kill_app_signal, this,
+            &MainWidget::kill_app_signal);
+    connect(cmd_widget_, &CmdWidget::toggle_background_blur, this,
+            &MainWidget::handle_cmd_widget_toggle_bg);
+    add_page(CMD, cmd_widget_);
+  }
 
-  lock_widget_ = new LockWidget(this);
-  add_page(LOCK, lock_widget_);
+  {
+    lock_widget_ = new LockWidget(this);
+    add_page(LOCK, lock_widget_);
+  }
 
-  calendar_widget_ = new CalendarWidget(this);
-  add_page(CALENDAR, calendar_widget_);
+  {
+    calendar_widget_ = new CalendarWidget(this);
+    add_page(CALENDAR, calendar_widget_);
+  }
 
-  nah_widget_ = new NahWidget(this);
-  add_page(NAH, nah_widget_);
+  {
+    nah_widget_ = new NahWidget(this);
+    add_page(NAH, nah_widget_);
+  }
+
+  {
+    movie_widget_ = new MovieWidget(nullptr);
+    movie_widget_->move(0, 0);
+    movie_widget_->hide();
+  }
 
   QSize desktop_size = Tools::desktop_size();
 
@@ -113,7 +130,7 @@ void MainWidget::timerEvent(QTimerEvent* event) {
       Tools::raise_window(blur_window_->winId());
     }
   } while (0);
-  if (current_mode() == CALENDAR && !hasFocus()) {
+  if ((current_mode() == CALENDAR || current_mode() == MOVIE) && !hasFocus()) {
     activateWindow();
   }
 
@@ -131,10 +148,20 @@ void MainWidget::timerEvent(QTimerEvent* event) {
   }
 
   if (phasing()) {
-    check_geometry();
+    change_geometry();
   }
 
-  Tools::raise_window(winId());
+  if (current_mode() == MOVIE && movie_widget_) {
+    //    movie_widget_->start();
+  }
+
+  if (current_mode() != MOVIE) {
+    Tools::raise_window(winId());
+  }
+
+  if (current_mode() == MOVIE && movie_widget_) {
+    Tools::raise_window(movie_widget_->winId());
+  }
 }
 
 void MainWidget::keyPressEvent(QKeyEvent* event) {
@@ -169,7 +196,7 @@ MainWidget::Mode MainWidget::current_mode() const {
 
 MainWidget::Mode MainWidget::target_mode() const { return target_mode_; }
 
-void MainWidget::check_geometry() {
+void MainWidget::change_geometry() {
   if (!phasing()) {
     return;
   }
@@ -193,11 +220,23 @@ void MainWidget::change_mode(MainWidget::Mode mode) {
   }
   target_mode_ = mode;
 
-  if (target_mode() != TIME) {
-    set_to_page(mode);
+  bool show_movie_widget = (target_mode_ == MOVIE);
+
+  if (movie_widget_) {
+    movie_widget_->setVisible(show_movie_widget);
   }
-  if (target_mode() == CMD) {
-    show_blur_window_ = true;
+
+  if (!show_movie_widget) {
+    if (target_mode() != TIME) {
+      set_to_page(mode);
+    }
+    if (target_mode() == CMD) {
+      show_blur_window_ = true;
+    }
+  }
+
+  if (show_movie_widget) {
+    show_blur_window_ = false;
   }
 
   begin_phase();
@@ -271,13 +310,15 @@ void MainWidget::begin_phase() {
                calendar_widget_->width(), calendar_widget_->height());
   } else if (NAH == target_mode_ && nah_widget_) {
     target_geometry_ = QRectF(QPoint(0, 0), Tools::desktop_size());
+  } else if (MOVIE == target_mode_ && movie_widget_) {
+    target_geometry_ = QRectF(Tools::desktop_size().width(), 0, 2, 2);
   } else {
     target_geometry_ = QRectF(0, 0, 0, 0);
   }
 
   phase_steps_ = 5;
 
-  if (LOCK == target_mode_) {
+  if (LOCK == target_mode_ || MOVIE == target_mode_) {
     phase_steps_ = 1;
   }
 
@@ -301,10 +342,44 @@ void MainWidget::handle_cmd_widget_toggle_bg() {
 }
 
 void MainWidget::handle_input_hook(int code, WPARAM wParam, LPARAM lParam) {
-  if (current_mode() == LOCK || current_mode() == NAH) {
+  Q_UNUSED(lParam)
+  // 锁定模式下不理会输入;
+  if (current_mode() == LOCK || current_mode() == NAH || code != HC_ACTION) {
     return;
   }
-  if (code == HC_ACTION && wParam == WM_MBUTTONDOWN) {
-    change_mode(CALENDAR);
+
+  // 分发给电影控件;
+  if (current_mode() == MOVIE && movie_widget_) {
+    movie_widget_->handle_user_input(wParam, lParam);
   }
+
+  // MainWidget里只允许滚轮点击;
+  if (wParam != WM_MBUTTONDOWN) {
+    return;
+  }
+
+  qint64 current_msec = QDateTime::currentDateTime().toMSecsSinceEpoch();
+
+  constexpr qint64 k_interval = 1000;
+
+  if (current_msec < mouse_wheel_cmd_activate_msec_) {
+    mouse_wheel_cmd_activate_msec_ = 0;
+    return;
+  }
+
+  // 超过指定时间, 视为激活操作;
+  if (current_msec - mouse_wheel_cmd_activate_msec_ > k_interval) {
+    mouse_wheel_cmd_activate_msec_ = current_msec;
+    return;
+  }
+
+  //指定时间内, 允许操作;
+  if (current_mode() != MOVIE) {
+    change_mode(MOVIE);
+  } else {
+    change_mode(TIME);
+  }
+
+  // 已经操作过, 重置激活时间;
+  mouse_wheel_cmd_activate_msec_ = 0;
 }
