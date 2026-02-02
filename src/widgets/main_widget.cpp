@@ -358,7 +358,6 @@ void MainWidget::handle_cmd_widget_toggle_bg() {
 
 void MainWidget::handle_input_hook(int code, WPARAM wParam, LPARAM lParam) {
   Q_UNUSED(lParam)
-
   // 锁定模式下不理会输入;
   if (current_mode() == LOCK || current_mode() == NAH || code != HC_ACTION) {
     return;
