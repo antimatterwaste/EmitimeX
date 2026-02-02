@@ -10,6 +10,7 @@ HEADERS += \
     $$PWD/cmd_widget.h \
     $$PWD/lock_widget.h \
     $$PWD/main_widget.h \
+    $$PWD/movie_indicator_widget.h \
     $$PWD/rounded_rect_noise_widget.h \
     $$PWD/time_widget.h \
     $$PWD/calculate_engine.h \
@@ -28,6 +29,7 @@ SOURCES += \
     $$PWD/cmd_widget.cpp \
     $$PWD/lock_widget.cpp \
     $$PWD/main_widget.cpp \
+    $$PWD/movie_indicator_widget.cpp \
     $$PWD/rounded_rect_noise_widget.cpp \
     $$PWD/time_widget.cpp \
     $$PWD/calculate_engine.cpp \

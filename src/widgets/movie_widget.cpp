@@ -10,6 +10,7 @@
 #include <QPainter>
 #include <QVideoWidget>
 #include "glwidgets/prismaticburstwidget.h"
+#include "movie_indicator_widget.h"
 #include "utils/tools.h"
 
 MovieWidget::MovieWidget(QWidget* parent) : QWidget(parent) { init(); }
@@ -62,11 +63,11 @@ void MovieWidget::handle_user_input(WPARAM wParam) {
   bool valid_cmd = false;
 
   if (WM_LBUTTONDOWN == wParam) {
-    indicator_widget_->operate(IndicatorWidget::PAUSE);
+    indicator_widget_->operate(IndicatorWidget::NEXT);
     valid_cmd = true;
   }
   if (WM_RBUTTONDOWN == wParam) {
-    indicator_widget_->operate(IndicatorWidget::PLAY);
+    indicator_widget_->operate(IndicatorWidget::PREVIOUS);
     valid_cmd = true;
   }
 
@@ -173,108 +174,14 @@ void MovieWidget::handle_timer_timeout() {
     fade_label_->hide();
   }
   if (fade_step_ >= 0 && fade_label_) {
-    int alpha = fade_step_ * 255. / fade_total_steps_;
-    QString style = QString("background-color:rgba(0, 0, 0, %1)").arg(alpha);
+    double alpha = static_cast<double>(fade_step_) * 255. / fade_total_steps_;
+    QString style = QString("background-color:rgba(0, 0, 0, %1)")
+                        .arg(static_cast<int>(alpha));
     fade_label_->setStyleSheet(style);
   }
   qint64 current = QDateTime::currentDateTime().toMSecsSinceEpoch();
   bool locked = current - mouse_wheel_cmd_activate_msec_ > valid_op_interval_;
   if (locked && indicator_widget_) {
     indicator_widget_->set_lock_status(true);
-  }
-}
-
-IndicatorWidget::IndicatorWidget(QWidget* parent) : QWidget(parent) {
-  init(parent->size());
-}
-
-IndicatorWidget::~IndicatorWidget() {}
-
-void IndicatorWidget::init(const QSize& size) {
-  setFixedSize(size);
-  if (!timer_) {
-    timer_ = new QTimer(this);
-    connect(timer_, &QTimer::timeout, this, &IndicatorWidget::handle_timeout);
-  }
-  if (!op_label_) {
-    op_label_ = new QLabel(this);
-    op_label_->setFixedSize(600, 300);
-    op_label_->move((width() - op_label_->width()) / 2,
-                    (height() - op_label_->height()) / 2);
-    op_label_->setAlignment(Qt::AlignCenter);
-  }
-  if (!lock_label_) {
-    lock_label_ = new QLabel(this);
-    lock_label_->setFixedSize(20, 20);
-    lock_label_->move(width() - lock_label_->width() - 10,
-                      height() - lock_label_->height() - 10);
-  }
-  set_lock_status(true);
-
-  op_label_->show();
-  lock_label_->show();
-
-  timer_->start(16);
-}
-
-void IndicatorWidget::handle_timeout() {
-  bool show_op_label = fade_step_ >= 0;
-  if (op_label_ && (show_op_label ^ op_label_->isVisible())) {
-    op_label_->setVisible(show_op_label);
-  }
-  if (!show_op_label) {
-    if (timer_ && timer_->isActive()) {
-      timer_->stop();
-    }
-
-    return;
-  }
-  double alpha = fade_step_ / total_fade_steps_ * 1.;
-  op_label_->setWindowOpacity(alpha);
-  --fade_step_;
-}
-
-void IndicatorWidget::set_lock_status(bool locked) {
-  if (!lock_label_) {
-    return;
-  }
-  QPixmap pix(lock_label_->size());
-  pix.fill(Qt::transparent);
-  QPainter painter(&pix);
-  painter.setRenderHint(QPainter::Antialiasing);
-  painter.setPen(Qt::NoPen);
-  painter.setBrush(locked ? Qt::red : Qt::green);
-  painter.drawRoundedRect(pix.rect(), pix.width() / 2, pix.height() / 2);
-  lock_label_->setPixmap(pix);
-}
-
-void IndicatorWidget::operate(IndicatorWidget::OperateType type) {
-  if (!op_label_) {
-    return;
-  }
-  fade_step_ = total_fade_steps_;
-
-  QPixmap pix(150, 150);
-  pix.fill(Qt::transparent);
-  QPainter painter(&pix);
-  painter.setRenderHint(QPainter::Antialiasing);
-  painter.setPen(Qt::NoPen);
-  painter.setBrush(Qt::white);
-
-  if (type == PAUSE) {
-    painter.drawRect(30, 0, 30, 150);
-    painter.drawRect(90, 0, 30, 150);
-  }
-  if (type == PLAY) {
-    QPolygon polygon;
-    int points[] = {30, 0, 120, 75, 30, 150};
-    polygon.setPoints(3, points);
-    painter.drawPolygon(polygon);
-  }
-
-  op_label_->setPixmap(pix);
-
-  if (timer_ && !timer_->isActive()) {
-    timer_->start(16);
   }
 }

@@ -58,36 +58,4 @@ class MovieWidget : public QWidget {
 
 //////////////////////////////////////////////////////////////////////////////
 
-class IndicatorWidget : public QWidget {
-  Q_OBJECT
- public:
-  enum OperateType {
-    PAUSE,
-    PLAY,
-    FORWARD,
-    BACKWARD,
-    NEXT,
-    PREVIOUS,
-    VOLUME_UP,
-    VOLUME_DOWN,
-  };
-
- public:
-  explicit IndicatorWidget(QWidget* parent = nullptr);
-  ~IndicatorWidget();
-  void operate(OperateType type);
-  void set_lock_status(bool locked);
-
- private:
-  void init(const QSize& size);
-  void handle_timeout();
-
- private:
-  const int total_fade_steps_{10};
-  int fade_step_{total_fade_steps_};
-  QLabel* op_label_{nullptr};
-  QLabel* lock_label_{nullptr};
-  QTimer* timer_{nullptr};
-};
-
 #endif  // MOVIE_WIDGET_
