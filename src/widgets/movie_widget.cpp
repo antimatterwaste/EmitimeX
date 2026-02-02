@@ -52,7 +52,6 @@ void MovieWidget::handle_user_input(WPARAM wParam) {
       return;
     }
     mouse_wheel_cmd_activate_msec_ = current_msec;
-    update_lock_indicator(false);
     return;
   } while (0);
 
@@ -119,13 +118,6 @@ void MovieWidget::init() {
     indicator_widget_->setFixedSize(size());
   }
   {
-    lock_indicator_label_ = new QLabel(indicator_widget_);
-    lock_indicator_label_->setFixedSize(20, 20);
-    lock_indicator_label_->move(
-        width() - lock_indicator_label_->width() - 10,
-        height() - lock_indicator_label_->height() - 10);
-  }
-  {
     fade_label_ = new QLabel(this);
     fade_label_->setFixedSize(size());
     fade_label_->setStyleSheet("background-color:rgba(0, 0, 0, 255)");
@@ -143,9 +135,6 @@ void MovieWidget::init() {
 
   fade_label_->show();
   fade_label_->raise();
-
-  lock_indicator_label_->show();
-  update_lock_indicator(true);
 }
 
 void MovieWidget::handle_click() {
@@ -184,24 +173,6 @@ void MovieWidget::handle_timer_timeout() {
     fade_label_->setStyleSheet(style);
   }
   qint64 current = QDateTime::currentDateTime().toMSecsSinceEpoch();
-  bool locked = current - mouse_wheel_cmd_activate_msec_ > valid_op_interval_;
-  if (locked) {
-    update_lock_indicator(true);
-  }
-}
-
-void MovieWidget::update_lock_indicator(bool locked) {
-  if (!lock_indicator_label_) {
-    return;
-  }
-  QPixmap pix(lock_indicator_label_->size());
-  pix.fill(Qt::transparent);
-  QPainter painter(&pix);
-  painter.setRenderHint(QPainter::Antialiasing);
-  painter.setPen(Qt::NoPen);
-  painter.setBrush(locked ? Qt::red : Qt::green);
-  painter.drawRoundedRect(pix.rect(), pix.width() / 2, pix.height() / 2);
-  lock_indicator_label_->setPixmap(pix);
 }
 
 IndicatorWidget::IndicatorWidget(QWidget* parent) : QWidget(parent) {
@@ -212,7 +183,7 @@ IndicatorWidget::~IndicatorWidget() {}
 
 void IndicatorWidget::init(const QSize& size) {
   setFixedSize(size);
-  if (timer_) {
+  if (!timer_) {
     timer_ = new QTimer(this);
     connect(timer_, &QTimer::timeout, this, &IndicatorWidget::handle_timeout);
   }

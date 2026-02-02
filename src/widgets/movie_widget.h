@@ -35,7 +35,6 @@ class MovieWidget : public QWidget {
   void init();
   void handle_click();
   void handle_timer_timeout();
-  void update_lock_indicator(bool locked);
 
  private:
   bool inited_{false};
@@ -55,7 +54,6 @@ class MovieWidget : public QWidget {
   int op_fade_step_{op_total_fade_steps_};
   qint64 mouse_wheel_cmd_activate_msec_{0};
   qint64 free_cursor_time_msec_{0};
-  QLabel* lock_indicator_label_{nullptr};
 };
 
 //////////////////////////////////////////////////////////////////////////////
