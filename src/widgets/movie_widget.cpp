@@ -22,52 +22,102 @@ void MovieWidget::start() {
   if (gl_widget_) {
     gl_widget_->hide();
   }
-  if (indicator_widget_) {
-    indicator_widget_->hide();
-  }
-
   if (media_player_) {
     media_player_->play();
   }
 }
 
-void MovieWidget::handle_user_input(WPARAM wParam) {
+void MovieWidget::handle_user_input(WPARAM wParam, LPARAM lParam) {
   if (!isVisible() || WM_MOUSEMOVE == wParam || !indicator_widget_) {
     return;
   }
   qint64 current_msec = QDateTime::currentDateTime().toMSecsSinceEpoch();
   constexpr qint64 valid_op_interval_ = 1000;
 
-  // 数据异常;
   if (current_msec < mouse_wheel_cmd_activate_msec_) {
     mouse_wheel_cmd_activate_msec_ = 0;
     return;
   }
 
-  do {  // 处理超时情况;
+  do {
     if (current_msec - mouse_wheel_cmd_activate_msec_ <= valid_op_interval_) {
       break;
     }
-    // 超时非激活按钮忽略;
     if (wParam != WM_MBUTTONDOWN) {
+      indicator_widget_->operate(IndicatorWidget::LOCK);
       return;
     }
     mouse_wheel_cmd_activate_msec_ = current_msec;
-    if (indicator_widget_) {
-      indicator_widget_->set_lock_status(false);
-    }
     return;
   } while (0);
 
-  //有效时间内, 允许操作;
   bool valid_cmd = false;
 
-  if (WM_LBUTTONDOWN == wParam) {
-    indicator_widget_->operate(IndicatorWidget::NEXT);
+  do {
+    if (WM_LBUTTONDOWN != wParam) {
+      break;
+    }
+    if (!media_player_ || media_player_->media().isNull()) {
+      gl_widget_->hide();
+      handle_click();
+      start();
+      indicator_widget_->operate(IndicatorWidget::PLAY);
+      Tools::raise_window(indicator_widget_->winId());
+      valid_cmd = true;
+      break;
+    }
+    if (media_player_->state() == QMediaPlayer::PlayingState) {
+      media_player_->pause();
+      indicator_widget_->operate(IndicatorWidget::PAUSE);
+    } else {
+      media_player_->play();
+      indicator_widget_->operate(IndicatorWidget::PLAY);
+    }
+    valid_cmd = true;
+  } while (0);
+
+  if (WM_RBUTTONDOWN == wParam) {
+    if (media_player_) {
+      media_player_->pause();
+    }
+    indicator_widget_->operate(IndicatorWidget::PAUSE);
     valid_cmd = true;
   }
-  if (WM_RBUTTONDOWN == wParam) {
-    indicator_widget_->operate(IndicatorWidget::PREVIOUS);
+  if (WM_XBUTTONUP == wParam) {
+    int volume = 0;
+    if (media_player_) {
+      volume = media_player_->volume();
+    }
+    volume += 5;
+    if (volume < 0) {
+      volume = 0;
+    }
+    if (volume > 100) {
+      volume = 100;
+    }
+    if (media_player_) {
+      media_player_->setVolume(volume);
+    }
+    valid_cmd = true;
+  }
+  if (wParam == WM_MOUSEWHEEL) {
+    MSLLHOOKSTRUCT* pMouseStruct = (MSLLHOOKSTRUCT*)lParam;
+
+    int wheelDelta = GET_WHEEL_DELTA_WPARAM(pMouseStruct->mouseData);
+    int volume_delta = 0;
+    if (wheelDelta > 0) {
+      volume_delta = 5;
+    } else if (wheelDelta < 0) {
+      volume_delta = -5;
+    } else {
+    }
+
+    int volume = media_player_ ? media_player_->volume() + volume_delta : 0;
+    if (volume < 0) volume = 0;
+    if (volume > 100) volume = 100;
+    media_player_ ? media_player_->setVolume(volume) : void();
+
+    indicator_widget_->operate(IndicatorWidget::VOLUME, volume);
     valid_cmd = true;
   }
 
@@ -93,6 +143,10 @@ void MovieWidget::showEvent(QShowEvent* event) {
     fade_label_->show();
     fade_label_->setStyleSheet("background-color:black");
   }
+  if (indicator_widget_ && !indicator_widget_->isVisible()) {
+    indicator_widget_->show();
+  }
+  indicator_widget_->raise();
 }
 
 void MovieWidget::hideEvent(QHideEvent* event) {
@@ -101,6 +155,12 @@ void MovieWidget::hideEvent(QHideEvent* event) {
     cursor_hide_timer_->stop();
   }
   QCursor::setPos(cursor_pos_before_hide_);
+  if (indicator_widget_ && indicator_widget_->isVisible()) {
+    indicator_widget_->hide();
+  }
+  if (media_player_) {
+    media_player_->pause();
+  }
 }
 
 void MovieWidget::init() {
@@ -122,6 +182,7 @@ void MovieWidget::init() {
   {
     indicator_widget_ = new IndicatorWidget(this);
     indicator_widget_->setFixedSize(size());
+    indicator_widget_->hide();
   }
   {
     fade_label_ = new QLabel(this);
@@ -136,9 +197,6 @@ void MovieWidget::init() {
 
   gl_widget_->show();
 
-  indicator_widget_->show();
-  indicator_widget_->raise();
-
   fade_label_->show();
   fade_label_->raise();
 }
@@ -152,9 +210,7 @@ void MovieWidget::handle_click() {
     play_list_ = new QMediaPlaylist(this);
     play_list_->setPlaybackMode(QMediaPlaylist::Loop);
     play_list_->clear();
-    play_list_->addMedia(
-        QUrl("D:/Projects/z_debug/Emitime/build-Emitime-Release/release/"
-             "resources/media/notice_panel/video.mp4"));
+    play_list_->addMedia(QUrl("C:/Users/Administrator/Videos/test_video.mp4"));
   }
   if (!media_player_) {
     media_player_ = new QMediaPlayer(this);
@@ -180,8 +236,4 @@ void MovieWidget::handle_timer_timeout() {
     fade_label_->setStyleSheet(style);
   }
   qint64 current = QDateTime::currentDateTime().toMSecsSinceEpoch();
-  bool locked = current - mouse_wheel_cmd_activate_msec_ > valid_op_interval_;
-  if (locked && indicator_widget_) {
-    indicator_widget_->set_lock_status(true);
-  }
 }

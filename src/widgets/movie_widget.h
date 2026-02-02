@@ -24,7 +24,7 @@ class MovieWidget : public QWidget {
  public:
   explicit MovieWidget(QWidget* parent = nullptr);
   void start();
-  void handle_user_input(WPARAM wParam);
+  void handle_user_input(WPARAM wParam, LPARAM lParam);
 
  protected:
   void paintEvent(QPaintEvent* event);
@@ -38,15 +38,17 @@ class MovieWidget : public QWidget {
 
  private:
   bool inited_{false};
+
   QVideoWidget* video_widget_{nullptr};
   QMediaPlayer* media_player_{nullptr};
   QMediaPlaylist* play_list_{nullptr};
   PrismaticBurstWidget* gl_widget_{nullptr};
+  QLabel* fade_label_{nullptr};
   IndicatorWidget* indicator_widget_{nullptr};
   QTimer* cursor_hide_timer_{nullptr};
+
   QPoint cursor_pos_before_hide_{0, 0};
   bool hide_cursor_{true};
-  QLabel* fade_label_{nullptr};
   const int fade_total_steps_{20};
   const int valid_op_interval_{1000};
   int fade_step_{fade_total_steps_};

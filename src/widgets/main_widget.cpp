@@ -365,7 +365,7 @@ void MainWidget::handle_input_hook(int code, WPARAM wParam, LPARAM lParam) {
 
   // 分发给电影控件;
   if (current_mode() == MOVIE && movie_widget_) {
-    movie_widget_->handle_user_input(wParam);
+    movie_widget_->handle_user_input(wParam, lParam);
   }
 
   // MainWidget里只允许滚轮点击;

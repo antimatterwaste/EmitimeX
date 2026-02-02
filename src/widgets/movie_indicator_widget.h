@@ -13,21 +13,20 @@ class IndicatorWidget : public QWidget {
  public:
   enum OperateType {
     NONE,
+    LOCK,
     PAUSE,
     PLAY,
     FORWARD,
     BACKWARDS,
     NEXT,
     PREVIOUS,
-    VOLUME_UP,
-    VOLUME_DOWN,
+    VOLUME,
   };
 
  public:
   explicit IndicatorWidget(QWidget* parent = nullptr);
   ~IndicatorWidget();
-  void operate(OperateType type);
-  void set_lock_status(bool locked);
+  void operate(OperateType type, int volume = 0);
 
  private:
   void init(const QSize& size);
@@ -41,9 +40,9 @@ class IndicatorWidget : public QWidget {
   const int op_fade_total_steps_{10};
   int op_fade_step_{0};
   QLabel* op_label_{nullptr};
-  QLabel* lock_label_{nullptr};
   QTimer* timer_{nullptr};
   OperateType operate_type_{NONE};
+  int volume_{0};
 };
 
 //////////////////////////////////////////////////////////////////////////////
