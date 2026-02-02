@@ -27,6 +27,7 @@ class IndicatorWidget : public QWidget {
   explicit IndicatorWidget(QWidget* parent = nullptr);
   ~IndicatorWidget();
   void operate(OperateType type, int volume = 0);
+  void tip(const QString& text);
 
  private:
   void init(const QSize& size);

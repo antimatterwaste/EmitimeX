@@ -1,4 +1,5 @@
 #include "movie_indicator_widget.h"
+#include <QDebug>
 #include <QPainter>
 #include <QTimer>
 #include "utils/tools.h"
@@ -29,15 +30,12 @@ void IndicatorWidget::init(const QSize& size) {
   }
 
   op_label_->show();
-
-  timer_->start(16);
 }
 
 void IndicatorWidget::handle_timeout() {
-  //  bool show_op_label = op_fade_step_ >= 0;
-  //  if (op_label_ && (show_op_label ^ op_label_->isVisible())) {
-  //    op_label_->setVisible(show_op_label);
-  //  }
+  if (operate_type_ == NONE) {
+    return;
+  }
   if (op_fade_step_ < 0) {
     if (timer_ && timer_->isActive()) {
       timer_->stop();
@@ -182,4 +180,21 @@ void IndicatorWidget::operate(IndicatorWidget::OperateType type, int volume) {
   if (timer_ && !timer_->isActive()) {
     timer_->start(16);
   }
+}
+
+void IndicatorWidget::tip(const QString& text) {
+  if (!op_label_) {
+    return;
+  }
+  QPixmap pix(600, 90);
+  pix.fill(Qt::transparent);
+  QPainter painter(&pix);
+  painter.setRenderHint(QPainter::Antialiasing);
+  painter.setPen(Qt::white);
+  QFont font;
+  font.setFamily("microsoft yahei");
+  font.setPixelSize(90);
+  painter.setFont(font);
+  painter.drawText(pix.rect(), Qt::AlignCenter, text);
+  op_label_->setPixmap(pix);
 }

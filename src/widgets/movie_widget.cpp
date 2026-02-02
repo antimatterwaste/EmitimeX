@@ -146,6 +146,10 @@ void MovieWidget::showEvent(QShowEvent* event) {
   if (indicator_widget_ && !indicator_widget_->isVisible()) {
     indicator_widget_->show();
   }
+  if (indicator_widget_ &&
+      (!media_player_ || media_player_->media().isNull())) {
+    indicator_widget_->tip("Click to open.");
+  }
   indicator_widget_->raise();
 }
 
