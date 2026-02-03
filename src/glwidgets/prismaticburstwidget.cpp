@@ -195,7 +195,7 @@ PrismaticBurstWidget::PrismaticBurstWidget(QWidget *parent)
       m_startTime(0),
       m_intensity(2.0f),
       m_speed(0.5f),
-      m_animationType(1)  // 默认旋转3D
+      m_animationType(0)  // 默认旋转3D
       ,
       m_distort(0.0f),
       m_paused(false),
