@@ -99,7 +99,8 @@ void MainWidget::timerEvent(QTimerEvent* event) {
       break;
     }
     if (!phasing()) {
-      bool show = !geometry().contains(QCursor::pos());
+      bool show = !QRect(Tools::desktop_size().width() - 370, 0, 370, 58)
+                       .contains(QCursor::pos());
       setVisible(show);
     }
   } while (0);
