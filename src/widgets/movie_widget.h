@@ -33,7 +33,7 @@ class MovieWidget : public QWidget {
 
  private:
   void init();
-  void handle_click();
+  bool select_file();
   void handle_timer_timeout();
 
  private:

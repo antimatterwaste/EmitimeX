@@ -1,6 +1,7 @@
 #include "movie_widget.h"
 #include <QDebug>
 #include <QDir>
+#include <QFileDialog>
 #include <QGraphicsView>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -59,10 +60,12 @@ void MovieWidget::handle_user_input(WPARAM wParam, LPARAM lParam) {
     }
     if (!media_player_ || media_player_->media().isNull()) {
       gl_widget_->hide();
-      handle_click();
-      start();
-      indicator_widget_->operate(IndicatorWidget::PLAY);
-      Tools::raise_window(indicator_widget_->winId());
+      bool ok = select_file();
+      if (ok) {
+        start();
+        indicator_widget_->operate(IndicatorWidget::PLAY);
+        Tools::raise_window(indicator_widget_->winId());
+      }
       valid_cmd = true;
       break;
     }
@@ -205,7 +208,7 @@ void MovieWidget::init() {
   fade_label_->raise();
 }
 
-void MovieWidget::handle_click() {
+bool MovieWidget::select_file() {
   if (!video_widget_) {
     video_widget_ = new QVideoWidget(this);
     video_widget_->setFixedSize(size());
@@ -214,13 +217,40 @@ void MovieWidget::handle_click() {
     play_list_ = new QMediaPlaylist(this);
     play_list_->setPlaybackMode(QMediaPlaylist::Loop);
     play_list_->clear();
-    play_list_->addMedia(QUrl("C:/Users/Administrator/Videos/test_video.mp4"));
+    //    play_list_->addMedia(QUrl("C:/Users/Administrator/Videos/test_video.mp4"));
   }
   if (!media_player_) {
     media_player_ = new QMediaPlayer(this);
     media_player_->setVideoOutput(video_widget_);
     media_player_->setPlaylist(play_list_);
   }
+  QString videoFilter =
+      "视频文件 (*.mp4 *.avi *.mov *.mkv *.flv *.wmv *.mpeg *.mpg *.m4v "
+      "*.webm);;";
+  videoFilter += "所有文件 (*.*)";
+
+  // 打开文件选择对话框
+  // 参数说明：
+  // parent: 父窗口指针
+  // caption: 对话框标题
+  // dir: 默认打开的目录（"."表示当前目录）
+  // filter: 文件过滤器
+  hide_cursor_ = false;
+  QString filePath = QFileDialog::getOpenFileName(
+      nullptr, "选择视频文件",
+      ".",  // 默认当前目录，也可以设置为QDir::homePath()（用户主目录）
+      videoFilter);
+  hide_cursor_ = true;
+
+  // 判断用户是否选择了文件（取消选择时返回空字符串）
+  if (filePath.isEmpty()) {
+    qDebug() << "用户取消了文件选择";
+    return false;
+  } else {
+    qDebug() << "选择的视频文件路径：" << filePath;
+    play_list_->addMedia(QUrl(filePath));
+  }
+  return true;
 }
 
 void MovieWidget::handle_timer_timeout() {

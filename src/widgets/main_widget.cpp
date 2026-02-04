@@ -152,10 +152,6 @@ void MainWidget::timerEvent(QTimerEvent* event) {
     change_geometry();
   }
 
-  if (current_mode() == MOVIE && movie_widget_) {
-    //    movie_widget_->start();
-  }
-
   if (current_mode() != MOVIE) {
     Tools::raise_window(winId());
   }

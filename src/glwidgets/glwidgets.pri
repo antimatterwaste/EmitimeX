@@ -26,6 +26,8 @@ HEADERS += \
     
 SOURCES += \
 	$$PWD/prismaticburstwidget.cpp \
+	
+include($$PWD/galaxy/galaxy.pri)
 
 
 
