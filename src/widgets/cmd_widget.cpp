@@ -515,13 +515,15 @@ int CmdEditWidget::available_width() {
 bool CmdEditWidget::handle_cmd() {
   QString line_text = get_line_text();
   bool eat_keyboard_event = false;
-  if (line_text.startsWith("#k")) {
+
+  QString lowered_line_text = line_text.toLower();
+  if (lowered_line_text.startsWith("#k")) {
     handle_cmd_k(line_text);
-  } else if (line_text.startsWith("#c")) {
+  } else if (lowered_line_text.startsWith("#c")) {
     handle_cmd_c(line_text);
-  } else if (line_text.startsWith("#d")) {
+  } else if (lowered_line_text.startsWith("#d")) {
     handle_cmd_d(line_text);
-  } else if (line_text.startsWith("#s")) {
+  } else if (lowered_line_text.startsWith("#s")) {
     handle_cmd_s(line_text);
   }
   return eat_keyboard_event;
