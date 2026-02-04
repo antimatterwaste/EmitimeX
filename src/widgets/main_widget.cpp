@@ -1,5 +1,6 @@
 #include "main_widget.h"
 #include <QDebug>
+#include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QHotkey>
 #include <QKeyEvent>
@@ -30,6 +31,14 @@ void MainWidget::init() {
     return;
   }
   inited_ = true;
+
+  QString font_path = QCoreApplication::applicationDirPath().append(
+      "/resources/fonts/digital-7-mono-italic.ttf");
+  int fontId = QFontDatabase::addApplicationFont(font_path);
+
+  if (fontId == -1) {
+    qDebug() << "load font digital_7_mono.ttf failed.";
+  }
 
   setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
   setAttribute(Qt::WA_TranslucentBackground);
@@ -156,9 +165,9 @@ void MainWidget::timerEvent(QTimerEvent* event) {
     Tools::raise_window(winId());
   }
 
-  if (current_mode() == MOVIE && movie_widget_) {
-    Tools::raise_window(movie_widget_->winId());
-  }
+  //  if (current_mode() == MOVIE && movie_widget_) {
+  //    Tools::raise_window(movie_widget_->winId());
+  //  }
 }
 
 void MainWidget::keyPressEvent(QKeyEvent* event) {

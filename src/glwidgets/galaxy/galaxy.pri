@@ -3,21 +3,18 @@ QT += core gui widgets opengl
 CONFIG += c++11
 
 SOURCES += \
-    galaxywidget.cpp \
-    shaderprogram.cpp
+    $$PWD/galaxywidget.cpp \
+    $$PWD/shaderprogram.cpp
 
 HEADERS += \
-    galaxywidget.h \
-    shaderprogram.h
+    $$PWD/galaxywidget.h \
+    $$PWD/shaderprogram.h
 
 RESOURCES += \
-    shaders.qrc
+    $$PWD/shaders.qrc
 
 # OpenGL库
 LIBS += -lopengl32
-
-# 包含路径
-INCLUDEPATH += .
 
 # 编译器特定设置
 win32-msvc*: {

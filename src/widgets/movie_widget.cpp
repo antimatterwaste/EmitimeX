@@ -10,6 +10,7 @@
 #include <QMediaPlaylist>
 #include <QPainter>
 #include <QVideoWidget>
+#include "glwidgets/galaxy/galaxywidget.h"
 #include "glwidgets/prismaticburstwidget.h"
 #include "movie_indicator_widget.h"
 #include "utils/tools.h"
@@ -179,12 +180,16 @@ void MovieWidget::init() {
   setFixedSize(Tools::desktop_size());
   setWindowFlags(Qt::FramelessWindowHint | Qt::Tool | Qt::WindowStaysOnTopHint);
 
+  //  {
+  //    gl_widget_ = new PrismaticBurstWidget(this);
+  //    gl_widget_->setFixedSize(size());
+  //    gl_widget_->move((width() - gl_widget_->width()) / 2,
+  //                     (height() - gl_widget_->height()) / 2);
+  //    gl_widget_->setSpeed(.7f);
+  //  }
   {
-    gl_widget_ = new PrismaticBurstWidget(this);
+    gl_widget_ = new QWidget(this);
     gl_widget_->setFixedSize(size());
-    gl_widget_->move((width() - gl_widget_->width()) / 2,
-                     (height() - gl_widget_->height()) / 2);
-    gl_widget_->setSpeed(.7f);
   }
   {
     indicator_widget_ = new IndicatorWidget(this);

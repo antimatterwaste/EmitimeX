@@ -15,6 +15,7 @@ class QLabel;
 class PrismaticBurstWidget;
 class QHBoxLayout;
 class IndicatorWidget;
+class GalaxyWidget;
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -42,7 +43,8 @@ class MovieWidget : public QWidget {
   QVideoWidget* video_widget_{nullptr};
   QMediaPlayer* media_player_{nullptr};
   QMediaPlaylist* play_list_{nullptr};
-  PrismaticBurstWidget* gl_widget_{nullptr};
+  //  PrismaticBurstWidget* gl_widget_{nullptr};
+  QWidget* gl_widget_{nullptr};
   QLabel* fade_label_{nullptr};
   IndicatorWidget* indicator_widget_{nullptr};
   QTimer* cursor_hide_timer_{nullptr};
