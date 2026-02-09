@@ -8,6 +8,7 @@ HEADERS += \
     $$PWD/bg_blur_widget.h \
     $$PWD/blur_window.h \
     $$PWD/cmd_widget.h \
+    $$PWD/file_dialog.h \
     $$PWD/lock_widget.h \
     $$PWD/main_widget.h \
     $$PWD/movie_indicator_widget.h \
@@ -27,6 +28,7 @@ SOURCES += \
     $$PWD/bg_blur_widget.cpp \
     $$PWD/blur_window.cpp \
     $$PWD/cmd_widget.cpp \
+    $$PWD/file_dialog.cpp \
     $$PWD/lock_widget.cpp \
     $$PWD/main_widget.cpp \
     $$PWD/movie_indicator_widget.cpp \

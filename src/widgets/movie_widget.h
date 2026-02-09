@@ -16,6 +16,7 @@ class PrismaticBurstWidget;
 class QHBoxLayout;
 class IndicatorWidget;
 class GalaxyWidget;
+class FileDialog;
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -47,6 +48,7 @@ class MovieWidget : public QWidget {
   QWidget* gl_widget_{nullptr};
   QLabel* fade_label_{nullptr};
   IndicatorWidget* indicator_widget_{nullptr};
+  FileDialog* file_dialog_{nullptr};
   QTimer* cursor_hide_timer_{nullptr};
 
   QPoint cursor_pos_before_hide_{0, 0};

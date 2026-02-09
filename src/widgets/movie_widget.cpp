@@ -10,6 +10,7 @@
 #include <QMediaPlaylist>
 #include <QPainter>
 #include <QVideoWidget>
+#include "file_dialog.h"
 #include "glwidgets/galaxy/galaxywidget.h"
 #include "glwidgets/prismaticburstwidget.h"
 #include "movie_indicator_widget.h"
@@ -46,7 +47,9 @@ void MovieWidget::handle_user_input(WPARAM wParam, LPARAM lParam) {
       break;
     }
     if (wParam != WM_MBUTTONDOWN) {
-      indicator_widget_->operate(IndicatorWidget::LOCK);
+      if (hide_cursor_) {
+        indicator_widget_->operate(IndicatorWidget::LOCK);
+      }
       return;
     }
     mouse_wheel_cmd_activate_msec_ = current_msec;
@@ -60,12 +63,20 @@ void MovieWidget::handle_user_input(WPARAM wParam, LPARAM lParam) {
       break;
     }
     if (!media_player_ || media_player_->media().isNull()) {
-      gl_widget_->hide();
-      bool ok = select_file();
-      if (ok) {
-        start();
-        indicator_widget_->operate(IndicatorWidget::PLAY);
-        Tools::raise_window(indicator_widget_->winId());
+      if (gl_widget_) {
+        gl_widget_->hide();
+      }
+      //      bool ok = select_file();
+      //      if (ok) {
+      //        start();
+      //        indicator_widget_->operate(IndicatorWidget::PLAY);
+      //        Tools::raise_window(indicator_widget_->winId());
+      //      }
+      if (file_dialog_) {
+        file_dialog_->show();
+        file_dialog_->raise();
+        file_dialog_->open("");
+        hide_cursor_ = false;
       }
       valid_cmd = true;
       break;
@@ -205,6 +216,12 @@ void MovieWidget::init() {
     cursor_hide_timer_ = new QTimer(this);
     connect(cursor_hide_timer_, &QTimer::timeout, this,
             &MovieWidget::handle_timer_timeout);
+  }
+  {
+    file_dialog_ = new FileDialog(this);
+    file_dialog_->move((width() - file_dialog_->width()) / 2,
+                       (height() - file_dialog_->height()) / 2);
+    file_dialog_->hide();
   }
 
   gl_widget_->show();
