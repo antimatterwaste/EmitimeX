@@ -75,7 +75,6 @@ void MainWidget::init() {
   {
     movie_widget_ = new MovieWidget(nullptr);
     movie_widget_->move(0, 0);
-    movie_widget_->hide();
   }
 
   QSize desktop_size = Tools::desktop_size();

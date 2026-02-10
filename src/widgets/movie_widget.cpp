@@ -1,4 +1,5 @@
 #include "movie_widget.h"
+#include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
 #include <QFileDialog>
@@ -10,6 +11,7 @@
 #include <QMediaPlaylist>
 #include <QPainter>
 #include <QVideoWidget>
+#include "fade_widget.h"
 #include "file_dialog.h"
 #include "glwidgets/galaxy/galaxywidget.h"
 #include "glwidgets/prismaticburstwidget.h"
@@ -19,11 +21,8 @@
 MovieWidget::MovieWidget(QWidget* parent) : QWidget(parent) { init(); }
 
 void MovieWidget::start() {
-  if (video_widget_) {
-    video_widget_->show();
-  }
-  if (gl_widget_) {
-    gl_widget_->hide();
+  if (!play_list_ || play_list_->isEmpty()) {
+    return;
   }
   if (media_player_) {
     media_player_->play();
@@ -63,19 +62,11 @@ void MovieWidget::handle_user_input(WPARAM wParam, LPARAM lParam) {
       break;
     }
     if (!media_player_ || media_player_->media().isNull()) {
-      if (gl_widget_) {
-        gl_widget_->hide();
-      }
-      //      bool ok = select_file();
-      //      if (ok) {
-      //        start();
-      //        indicator_widget_->operate(IndicatorWidget::PLAY);
-      //        Tools::raise_window(indicator_widget_->winId());
-      //      }
       if (file_dialog_) {
         file_dialog_->show();
         file_dialog_->raise();
         file_dialog_->open("");
+        QCursor::setPos(width() / 2, height() / 2);
         hide_cursor_ = false;
       }
       valid_cmd = true;
@@ -153,19 +144,22 @@ void MovieWidget::showEvent(QShowEvent* event) {
     cursor_hide_timer_->start(16);
   }
   cursor_pos_before_hide_ = QCursor::pos();
-  fade_step_ = fade_total_steps_;
-  if (fade_label_) {
-    fade_label_->show();
-    fade_label_->setStyleSheet("background-color:black");
-  }
-  if (indicator_widget_ && !indicator_widget_->isVisible()) {
-    indicator_widget_->show();
-  }
   if (indicator_widget_ &&
       (!media_player_ || media_player_->media().isNull())) {
     indicator_widget_->tip("Click to open.");
   }
-  indicator_widget_->raise();
+  if (indicator_widget_ && !indicator_widget_->isVisible()) {
+    indicator_widget_->show();
+    indicator_widget_->raise();
+  }
+  if (fade_widget_) {
+    if (!fade_widget_->isVisible()) {
+      fade_widget_->show();
+      fade_widget_->raise();
+    }
+    fade_widget_->start();
+  }
+  start();
 }
 
 void MovieWidget::hideEvent(QHideEvent* event) {
@@ -174,11 +168,19 @@ void MovieWidget::hideEvent(QHideEvent* event) {
     cursor_hide_timer_->stop();
   }
   QCursor::setPos(cursor_pos_before_hide_);
+  if (media_player_) {
+    media_player_->pause();
+  }
+  hide_cursor_ = true;
   if (indicator_widget_ && indicator_widget_->isVisible()) {
     indicator_widget_->hide();
   }
-  if (media_player_) {
-    media_player_->pause();
+  if (fade_widget_ && fade_widget_->isVisible()) {
+    fade_widget_->hide();
+    fade_widget_->stop();
+  }
+  if (file_dialog_ && file_dialog_->isVisible()) {
+    file_dialog_->hide();
   }
 }
 
@@ -191,105 +193,66 @@ void MovieWidget::init() {
   setFixedSize(Tools::desktop_size());
   setWindowFlags(Qt::FramelessWindowHint | Qt::Tool | Qt::WindowStaysOnTopHint);
 
-  //  {
-  //    gl_widget_ = new PrismaticBurstWidget(this);
-  //    gl_widget_->setFixedSize(size());
-  //    gl_widget_->move((width() - gl_widget_->width()) / 2,
-  //                     (height() - gl_widget_->height()) / 2);
-  //    gl_widget_->setSpeed(.7f);
-  //  }
-  {
-    gl_widget_ = new QWidget(this);
-    gl_widget_->setFixedSize(size());
+  if (!video_widget_) {
+    video_widget_ = new QVideoWidget(this);
+    video_widget_->setFixedSize(size());
   }
-  {
+
+  if (!play_list_) {
+    play_list_ = new QMediaPlaylist(this);
+    play_list_->setPlaybackMode(QMediaPlaylist::Loop);
+    play_list_->clear();
+    QUrl video_path = QUrl(QCoreApplication::applicationDirPath() +
+                           "/resources/videos/blue_liquid.mp4");
+    if (QFile::exists(video_path.path())) {
+      play_list_->addMedia(video_path);
+    }
+  }
+
+  if (!media_player_) {
+    media_player_ = new QMediaPlayer(this);
+    connect(media_player_,
+            QOverload<QMediaPlayer::Error>::of(&QMediaPlayer::error), this,
+            &MovieWidget::handle_playback_error);
+    media_player_->setVideoOutput(video_widget_);
+    media_player_->setPlaylist(play_list_);
+  }
+
+  if (!indicator_widget_) {
     indicator_widget_ = new IndicatorWidget(this);
     indicator_widget_->setFixedSize(size());
     indicator_widget_->hide();
   }
-  {
-    fade_label_ = new QLabel(this);
-    fade_label_->setFixedSize(size());
-    fade_label_->setStyleSheet("background-color:rgba(0, 0, 0, 255)");
-  }
-  {
+
+  if (!cursor_hide_timer_) {
     cursor_hide_timer_ = new QTimer(this);
     connect(cursor_hide_timer_, &QTimer::timeout, this,
             &MovieWidget::handle_timer_timeout);
   }
-  {
+
+  if (!file_dialog_) {
     file_dialog_ = new FileDialog(this);
     file_dialog_->move((width() - file_dialog_->width()) / 2,
                        (height() - file_dialog_->height()) / 2);
     file_dialog_->hide();
   }
 
-  gl_widget_->show();
-
-  fade_label_->show();
-  fade_label_->raise();
-}
-
-bool MovieWidget::select_file() {
-  if (!video_widget_) {
-    video_widget_ = new QVideoWidget(this);
-    video_widget_->setFixedSize(size());
+  if (!fade_widget_) {
+    fade_widget_ = new FadeWidget(this);
+    fade_widget_->setFixedSize(size());
+    fade_widget_->set_steps(80);
   }
-  if (!play_list_) {
-    play_list_ = new QMediaPlaylist(this);
-    play_list_->setPlaybackMode(QMediaPlaylist::Loop);
-    play_list_->clear();
-    //    play_list_->addMedia(QUrl("C:/Users/Administrator/Videos/test_video.mp4"));
-  }
-  if (!media_player_) {
-    media_player_ = new QMediaPlayer(this);
-    media_player_->setVideoOutput(video_widget_);
-    media_player_->setPlaylist(play_list_);
-  }
-  QString videoFilter =
-      "视频文件 (*.mp4 *.avi *.mov *.mkv *.flv *.wmv *.mpeg *.mpg *.m4v "
-      "*.webm);;";
-  videoFilter += "所有文件 (*.*)";
-
-  // 打开文件选择对话框
-  // 参数说明：
-  // parent: 父窗口指针
-  // caption: 对话框标题
-  // dir: 默认打开的目录（"."表示当前目录）
-  // filter: 文件过滤器
-  hide_cursor_ = false;
-  QString filePath = QFileDialog::getOpenFileName(
-      nullptr, "选择视频文件",
-      ".",  // 默认当前目录，也可以设置为QDir::homePath()（用户主目录）
-      videoFilter);
-  hide_cursor_ = true;
-
-  // 判断用户是否选择了文件（取消选择时返回空字符串）
-  if (filePath.isEmpty()) {
-    qDebug() << "用户取消了文件选择";
-    return false;
-  } else {
-    qDebug() << "选择的视频文件路径：" << filePath;
-    play_list_->addMedia(QUrl(filePath));
-  }
-  return true;
 }
 
 void MovieWidget::handle_timer_timeout() {
   if (hide_cursor_ && QCursor::pos() != QPoint(width(), height())) {
     QCursor::setPos(width(), height());
   }
-  if (fade_step_ >= 0) {
-    --fade_step_;
+}
+
+void MovieWidget::handle_playback_error(QMediaPlayer::Error error) {
+  qDebug() << error;
+  if (media_player_) {
+    media_player_->stop();
   }
-  if (fade_step_ < 0 && fade_label_) {
-    fade_label_->hide();
-  }
-  if (fade_step_ >= 0 && fade_label_) {
-    double alpha = static_cast<double>(fade_step_) * 255. / fade_total_steps_;
-    QString style = QString("background-color:rgba(0, 0, 0, %1)")
-                        .arg(static_cast<int>(alpha));
-    fade_label_->setStyleSheet(style);
-  }
-  qint64 current = QDateTime::currentDateTime().toMSecsSinceEpoch();
 }

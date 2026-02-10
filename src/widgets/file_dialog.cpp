@@ -86,7 +86,7 @@ void FileDialog::init() {
     item_scroll_area_ = new QScrollArea(this);
     item_scroll_area_->setFixedSize(800, 600);
     item_scroll_area_->setStyleSheet(
-        "QScrollArea{background-color:transparent;border:0px;}");
+        "QScrollArea{background-color:red;border:0px;}");
     item_scroll_area_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     main_layout_->addWidget(item_scroll_area_);
   }
@@ -118,8 +118,9 @@ void FileDialog::add_item(const QFileInfo& file_info) {
 
   int margins = item_layout_->contentsMargins().top() +
                 item_layout_->contentsMargins().bottom();
-  int spacing = item_layout_->spacing() * (item_layout_->rowCount() - 1);
-  int widget_height = item_layout_->rowCount() * new_item->height();
+  int row_count = item_layout_->count() / k_col_max + 1;
+  int spacing = item_layout_->spacing() * (row_count - 1);
+  int widget_height = row_count * new_item->height();
   item_container_->setFixedHeight(margins + spacing + widget_height);
   item_container_->setFixedWidth(width());
 }
