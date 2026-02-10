@@ -34,7 +34,6 @@ void MovieWidget::handle_user_input(WPARAM wParam, LPARAM lParam) {
     return;
   }
   qint64 current_msec = QDateTime::currentDateTime().toMSecsSinceEpoch();
-  constexpr qint64 valid_op_interval_ = 1000;
 
   if (current_msec < mouse_wheel_cmd_activate_msec_) {
     mouse_wheel_cmd_activate_msec_ = 0;
@@ -61,25 +60,28 @@ void MovieWidget::handle_user_input(WPARAM wParam, LPARAM lParam) {
     if (WM_LBUTTONDOWN != wParam) {
       break;
     }
-    if (!media_player_ || media_player_->media().isNull()) {
-      if (file_dialog_) {
-        file_dialog_->show();
-        file_dialog_->raise();
-        file_dialog_->open("");
-        QCursor::setPos(width() / 2, height() / 2);
-        hide_cursor_ = false;
+    if (has_media_) {
+      if (media_player_->state() == QMediaPlayer::PlayingState) {
+        media_player_->pause();
+        indicator_widget_->operate(IndicatorWidget::PAUSE);
+      } else {
+        media_player_->play();
+        indicator_widget_->operate(IndicatorWidget::PLAY);
       }
       valid_cmd = true;
       break;
     }
-    if (media_player_->state() == QMediaPlayer::PlayingState) {
-      media_player_->pause();
-      indicator_widget_->operate(IndicatorWidget::PAUSE);
-    } else {
-      media_player_->play();
-      indicator_widget_->operate(IndicatorWidget::PLAY);
+
+    if (file_dialog_) {
+      file_dialog_->show();
+      file_dialog_->raise();
+      file_dialog_->open("");
+      QCursor::setPos(width() / 2, height() / 2);
+      hide_cursor_ = false;
     }
     valid_cmd = true;
+    break;
+
   } while (0);
 
   if (WM_RBUTTONDOWN == wParam) {
@@ -203,7 +205,7 @@ void MovieWidget::init() {
     play_list_->setPlaybackMode(QMediaPlaylist::Loop);
     play_list_->clear();
     QUrl video_path = QUrl(QCoreApplication::applicationDirPath() +
-                           "/resources/videos/blue_liquid.mp4");
+                           "/resources/videos/vocano_1.mp4");
     if (QFile::exists(video_path.path())) {
       play_list_->addMedia(video_path);
     }

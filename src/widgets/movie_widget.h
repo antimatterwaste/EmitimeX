@@ -50,6 +50,7 @@ class MovieWidget : public QWidget {
   FileDialog* file_dialog_{nullptr};
   QTimer* cursor_hide_timer_{nullptr};
   FadeWidget* fade_widget_{nullptr};
+  bool has_media_{false};
 
   QPoint cursor_pos_before_hide_{0, 0};
   bool hide_cursor_{true};
