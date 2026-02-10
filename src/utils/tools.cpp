@@ -7,7 +7,6 @@
 #include <random>
 #include <thread>
 #include "window_blur_defins.h"
-#include "windows.h"
 
 namespace Tools {
 static thread_local std::mt19937_64 rng_engine([]() {
@@ -161,7 +160,7 @@ QPixmap pure_color_pix(const QSize &size, const QColor &color) {
 
 void raise_window(WId window_id) {
   ::SetWindowPos(HWND(window_id), HWND_TOPMOST, 0 /*x*/, 0 /*y*/, 0 /*cx*/,
-                 0 /*cy*/, SWP_NOMOVE | SWP_NOSIZE);
+                 0 /*cy*/, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 }
 
 void move_cursor(const QPoint &global_pos) { QCursor::setPos(global_pos); }

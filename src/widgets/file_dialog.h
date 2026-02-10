@@ -12,6 +12,8 @@
 class QGridLayout;
 class QVBoxLayout;
 class QScrollArea;
+class BlurWindow;
+class QPropertyAnimation;
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -25,12 +27,18 @@ class FileDialogItem : public ClickLabel {
  signals:
   void open_path(const QString& path);
 
+ protected:
+  void enterEvent(QEvent* event);
+  void leaveEvent(QEvent* event);
+
  private:
   void init();
   void handle_click();
 
  private:
   QFileInfo info_;
+  QLabel* label_{nullptr};
+  QPropertyAnimation* animation_{nullptr};
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -44,12 +52,17 @@ class FileDialog : public QWidget {
   static bool is_drive_root(const QFileInfo& info);
   static bool is_drive_root(const QDir& dir);
 
+ protected:
+  bool eventFilter(QObject* obj, QEvent* event);
+
  private:
   void init();
   void add_item(const QFileInfo& file_info);
   void handle_click_back_btn();
 
  private:
+  BlurWindow* blur_window_{nullptr};
+  QWidget* main_widget_{nullptr};
   QVBoxLayout* main_layout_{nullptr};
   QGridLayout* item_layout_{nullptr};
   QScrollArea* item_scroll_area_{nullptr};

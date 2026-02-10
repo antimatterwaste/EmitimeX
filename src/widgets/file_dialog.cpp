@@ -2,9 +2,13 @@
 #include <QDebug>
 #include <QDir>
 #include <QGridLayout>
+#include <QMoveEvent>
 #include <QPainter>
+#include <QPropertyAnimation>
 #include <QPushButton>
 #include <QScrollArea>
+#include "blur_window.h"
+#include "utils/tools.h"
 
 FileDialog::FileDialog(QWidget* parent) : QWidget(parent) { init(); }
 
@@ -61,20 +65,48 @@ void FileDialog::open(const QString& path) {
 }
 
 void FileDialog::init() {
+  setWindowFlags(Qt::FramelessWindowHint | Qt::Tool | Qt::WindowStaysOnTopHint);
+  setAttribute(Qt::WA_NoSystemBackground);
+  setAttribute(Qt::WA_TranslucentBackground);
   const QSize k_size{800, 600};
+  installEventFilter(this);
+
   if (size() != k_size) {
     setFixedSize(k_size);
   }
+
+  if (!main_widget_) {
+    main_widget_ = new QWidget(this);
+    main_widget_->installEventFilter(this);
+    main_widget_->setFixedSize(size());
+    main_widget_->setWindowFlags(Qt::FramelessWindowHint | Qt::Tool |
+                                 Qt::WindowStaysOnTopHint);
+    main_widget_->setAttribute(Qt::WA_NoSystemBackground);
+    main_widget_->setAttribute(Qt::WA_TranslucentBackground);
+    main_widget_->update();
+  }
+
+  if (!blur_window_) {
+    blur_window_ = new BlurWindow(this);
+    blur_window_->setFixedSize(width() - 20, height() - 20);
+    blur_window_->move(5, 5);
+  }
+
   if (!main_layout_) {
-    main_layout_ = new QVBoxLayout(this);
-    main_layout_->setContentsMargins(0, 0, 0, 0);
+    main_layout_ = new QVBoxLayout(main_widget_);
+    main_layout_->setContentsMargins(5, 5, 5, 5);
     main_layout_->setSpacing(20);
-    setLayout(main_layout_);
+    main_widget_->setLayout(main_layout_);
   }
   if (!top_control_widget_) {
-    top_control_widget_ = new QWidget(this);
+    top_control_widget_ = new QWidget(main_widget_);
     QHBoxLayout* layout = new QHBoxLayout(top_control_widget_);
     QPushButton* button = new QPushButton(top_control_widget_);
+    button->setStyleSheet(
+        "QPushButton {background-color: rgba(255, 134, 70, 100); color: "
+        "rgb(255, 144, 73); font-size:14px;"
+        "border-radius: 5px; padding: 8px 16px; border: none; }");
+    button->setText("<-");
     connect(button, &QPushButton::clicked, this,
             &FileDialog::handle_click_back_btn);
     layout->addWidget(button);
@@ -83,15 +115,17 @@ void FileDialog::init() {
     main_layout_->addWidget(top_control_widget_);
   }
   if (!item_scroll_area_) {
-    item_scroll_area_ = new QScrollArea(this);
+    item_scroll_area_ = new QScrollArea(main_widget_);
     item_scroll_area_->setFixedSize(800, 600);
     item_scroll_area_->setStyleSheet(
-        "QScrollArea{background-color:red;border:0px;}");
+        "QScrollArea{background-color:transparent;border:0px;}");
     item_scroll_area_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     main_layout_->addWidget(item_scroll_area_);
   }
   if (!item_container_) {
-    item_container_ = new QWidget(this);
+    item_container_ = new QWidget(main_widget_);
+    item_container_->setStyleSheet("background-color:transparent;");
+    item_container_->setFixedWidth(main_widget_->width() - 10);
     item_scroll_area_->setWidget(item_container_);
   }
   if (!item_layout_) {
@@ -103,7 +137,7 @@ void FileDialog::init() {
 }
 
 void FileDialog::add_item(const QFileInfo& file_info) {
-  if (!item_layout_) {
+  if (!item_layout_ || !main_widget_) {
     return;
   }
   FileDialogItem* new_item = new FileDialogItem(this);
@@ -122,7 +156,6 @@ void FileDialog::add_item(const QFileInfo& file_info) {
   int spacing = item_layout_->spacing() * (row_count - 1);
   int widget_height = row_count * new_item->height();
   item_container_->setFixedHeight(margins + spacing + widget_height);
-  item_container_->setFixedWidth(width());
 }
 
 void FileDialog::handle_click_back_btn() {
@@ -143,28 +176,100 @@ bool FileDialog::is_drive_root(const QDir& dir) {
   return QDir(dir.absolutePath() + "/..").absolutePath() == dir.absolutePath();
 }
 
+bool FileDialog::eventFilter(QObject* obj, QEvent* event) {
+  if (obj == this && event->type() == QEvent::Show && blur_window_ &&
+      main_widget_) {
+    blur_window_->show();
+    main_widget_->show();
+    blur_window_->raise();
+    main_widget_->raise();
+  }
+  if (obj == this && event->type() == QEvent::Hide && blur_window_ &&
+      main_widget_) {
+    blur_window_->hide();
+    main_widget_->hide();
+  }
+  if (obj == this && event->type() == QEvent::Move && blur_window_ &&
+      main_widget_) {
+    QPoint zero_pt = static_cast<QMoveEvent*>(event)->pos();
+    blur_window_->move(zero_pt +
+                       QPoint((width() - blur_window_->width()) / 2,
+                              (height() - blur_window_->height()) / 2));
+    main_widget_->move(zero_pt);
+  }
+  if (obj && obj == main_widget_ && QEvent::Paint == event->type()) {
+    QPainter painter(main_widget_);
+    QPixmap pix = Tools::rounded_shaded_rect_pix(
+        15, 8, QColor(0, 0, 0, 150), QColor(/*149, 59, 0*/ "#7B2A1B"), size());
+    painter.drawPixmap(0, 0, pix);
+    return true;
+  }
+
+  return QWidget::eventFilter(obj, event);
+}
+
 FileDialogItem::FileDialogItem(QWidget* parent) : ClickLabel(parent) { init(); }
 
 FileDialogItem::~FileDialogItem() {}
 
 void FileDialogItem::set_info(const QFileInfo& info) {
-  const QSize k_pix_size{100, 120};
-  QPixmap pix(k_pix_size);
+  if (!label_) {
+    return;
+  }
+  QPixmap pix(label_->size());
   pix.fill(info.isDir() ? Qt::green : Qt::white);
   QPainter painter(&pix);
   painter.setRenderHint(QPainter::Antialiasing);
   painter.drawText(
       pix.rect(), Qt::AlignCenter,
       FileDialog::is_drive_root(info) ? info.filePath() : info.fileName());
-  if (size() != k_pix_size) {
-    setFixedSize(k_pix_size);
-  }
-  setPixmap(pix);
+  label_->setPixmap(pix);
   info_ = info;
 }
 
+void FileDialogItem::enterEvent(QEvent* event) {
+  Q_UNUSED(event)
+  if (!label_ || !animation_) {
+    return;
+  }
+  if (animation_->state() == QPropertyAnimation::Running) {
+    animation_->stop();
+  }
+  QPoint start = label_->pos();
+  QPoint end = QPoint((width() - label_->width()) / 2, 0);
+  animation_->setStartValue(start);
+  animation_->setEndValue(end);
+  animation_->start();
+}
+
+void FileDialogItem::leaveEvent(QEvent* event) {
+  Q_UNUSED(event)
+  if (!label_ || !animation_) {
+    return;
+  }
+  if (animation_->state() == QPropertyAnimation::Running) {
+    animation_->stop();
+  }
+  QPoint start = label_->pos();
+  QPoint end = QPoint((width() - label_->width()) / 2,
+                      (height() - label_->height()) / 2);
+  animation_->setStartValue(start);
+  animation_->setEndValue(end);
+  animation_->start();
+}
+
 void FileDialogItem::init() {
+  setFixedSize(100, 120);
   connect(this, &FileDialogItem::clicked, this, &FileDialogItem::handle_click);
+  if (!label_) {
+    label_ = new QLabel(this);
+    label_->setFixedSize(width() - 20, height() - 20);
+    label_->move(10, 10);
+  }
+  if (!animation_) {
+    animation_ = new QPropertyAnimation(label_, "pos", this);
+    animation_->setDuration(100);
+  }
 }
 
 void FileDialogItem::handle_click() {
