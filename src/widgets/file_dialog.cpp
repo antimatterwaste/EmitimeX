@@ -94,7 +94,7 @@ void FileDialog::init() {
 
   if (!main_layout_) {
     main_layout_ = new QVBoxLayout(main_widget_);
-    main_layout_->setContentsMargins(5, 5, 5, 5);
+    main_layout_->setContentsMargins(20, 20, 20, 20);
     main_layout_->setSpacing(20);
     main_widget_->setLayout(main_layout_);
   }
@@ -116,10 +116,11 @@ void FileDialog::init() {
   }
   if (!item_scroll_area_) {
     item_scroll_area_ = new QScrollArea(main_widget_);
-    item_scroll_area_->setFixedSize(800, 600);
+    item_scroll_area_->setFixedSize(800, 478);
     item_scroll_area_->setStyleSheet(
         "QScrollArea{background-color:transparent;border:0px;}");
     item_scroll_area_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    item_scroll_area_->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     main_layout_->addWidget(item_scroll_area_);
   }
   if (!item_container_) {
@@ -151,7 +152,7 @@ void FileDialog::add_item(const QFileInfo& file_info) {
   item_layout_->addWidget(new_item, row, col);
 
   int margins = item_layout_->contentsMargins().top() +
-                item_layout_->contentsMargins().bottom();
+                item_layout_->contentsMargins().bottom() + main_layout_->contentsMargins().top() + main_layout_->contentsMargins().bottom();
   int row_count = item_layout_->count() / k_col_max + 1;
   int spacing = item_layout_->spacing() * (row_count - 1);
   int widget_height = row_count * new_item->height();
@@ -216,13 +217,65 @@ void FileDialogItem::set_info(const QFileInfo& info) {
   if (!label_) {
     return;
   }
+  const QSize k_icon_size{64, 74};
+  const QSize k_text_size{90, 40};
+  const int k_spacing = 6;
+
   QPixmap pix(label_->size());
-  pix.fill(info.isDir() ? Qt::green : Qt::white);
+  pix.fill(Qt::transparent);
   QPainter painter(&pix);
   painter.setRenderHint(QPainter::Antialiasing);
-  painter.drawText(
-      pix.rect(), Qt::AlignCenter,
-      FileDialog::is_drive_root(info) ? info.filePath() : info.fileName());
+  if(info.isDir()){
+    int off_x = (pix.width() - k_icon_size.width()) / 2;
+    painter.setPen(QColor(231, 114, 91));
+    painter.setBrush(QColor(222, 79, 79, 100));
+    int layers = 2;
+    int layer_width = static_cast<int>(40 / static_cast<double>(layers));
+//    for(int i = 0; i < layers; ++i){
+//        QPolygon polygon;
+//        int points[] = {off_x + , 0, off_x + 50, 24, off_x + 50, k_icon_size.height(), off_x, k_icon_size.height() - 24};
+//        polygon.setPoints(4, points);
+//        painter.drawPolygon(polygon);
+//    }
+    QPolygon polygon_1;
+    int points_1[] = {off_x + k_icon_size.width() - 50, 0, off_x + k_icon_size.width(), 24, off_x + k_icon_size.width(), k_icon_size.height(), off_x + k_icon_size.width() - 50, k_icon_size.height() - 24};
+    polygon_1.setPoints(4, points_1);
+    painter.drawPolygon(polygon_1);
+    QPolygon polygon;
+    int points[] = {off_x, 0, off_x + 50, 24, off_x + 50, k_icon_size.height(), off_x, k_icon_size.height() - 24};
+    polygon.setPoints(4, points);
+    painter.drawPolygon(polygon);
+  }else{
+      painter.setPen(QColor(255, 140, 58));
+      painter.setBrush(QColor(255, 140, 58, 100));
+      QPolygon polygon;
+      int off_x = (pix.width() - k_icon_size.width()) / 2;
+      int points[] = {off_x, 0, off_x + 50, 0, off_x + 64, 14, off_x + 64, k_icon_size.height(), off_x + 0, k_icon_size.height() };
+      polygon.setPoints(5, points);
+      painter.drawPolygon(polygon);
+  }
+  painter.setBrush(Qt::NoBrush);
+  painter.setPen(QColor(250, 147, 111));
+  QFont font;
+  font.setFamily("microsoft yahei");
+  font.setPixelSize(13);
+  painter.setFont(font);
+  QStringList str_list = Tools::split_str_by_width(FileDialog::is_drive_root(info) ? info.filePath() : info.fileName(), QFontMetrics(painter.font()), k_text_size.width(), "");
+  int draw_x = 0;
+  int draw_y = k_icon_size.height() + k_spacing;
+  int draw_width = pix.width();
+  int draw_height = QFontMetrics(painter.font()).height();
+  for(int i = 0; i < str_list.size(); ++i){
+      QString str = str_list[i];
+      if(k_text_size.height() - (i + 1) * QFontMetrics(painter.font()).height() < QFontMetrics(painter.font()).height()){
+          str = QFontMetrics(painter.font()).elidedText(str + "...", Qt::ElideRight, draw_width);
+          painter.drawText(draw_x, draw_y, draw_width, draw_height, Qt::AlignCenter, str);
+          break;
+      }
+      painter.setBrush(Qt::NoBrush);
+      painter.drawText(draw_x, draw_y, draw_width, draw_height, Qt::AlignCenter, str.simplified());
+      draw_y += draw_height;
+  }
   label_->setPixmap(pix);
   info_ = info;
 }
@@ -259,7 +312,7 @@ void FileDialogItem::leaveEvent(QEvent* event) {
 }
 
 void FileDialogItem::init() {
-  setFixedSize(100, 120);
+  setFixedSize(115, 145);
   connect(this, &FileDialogItem::clicked, this, &FileDialogItem::handle_click);
   if (!label_) {
     label_ = new QLabel(this);

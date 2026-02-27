@@ -331,8 +331,6 @@ CmdEditWidget::CmdEditWidget(QWidget *parent) : QTextEdit(parent) {
 
   QFont font;
   font.setFamily("Courier");
-  font.setFamily("Fixedsys Excelsior 3.01");
-  font.setFamily("jetbrains mono");
   font.setPointSize(15);
   setFont(font);
 

@@ -72,41 +72,42 @@ void MovieWidget::handle_user_input(WPARAM wParam, LPARAM lParam) {
       break;
     }
 
-    if (file_dialog_) {
+    if (file_dialog_ && !file_dialog_->isVisible()) {
       file_dialog_->show();
       file_dialog_->raise();
       file_dialog_->open("");
       QCursor::setPos(width() / 2, height() / 2);
       hide_cursor_ = false;
     }
+    if(file_dialog_ && file_dialog_->isVisible() && !file_dialog_->geometry().contains(QCursor::pos())){
+        file_dialog_->hide();
+        hide_cursor_ = true;
+    }
     valid_cmd = true;
     break;
 
   } while (0);
 
+  if(!has_media_){
+      return;
+  }
+
   if (WM_RBUTTONDOWN == wParam) {
     if (media_player_) {
       media_player_->pause();
     }
-    indicator_widget_->operate(IndicatorWidget::PAUSE);
     valid_cmd = true;
   }
-  if (WM_XBUTTONUP == wParam) {
-    int volume = 0;
-    if (media_player_) {
-      volume = media_player_->volume();
-    }
-    volume += 5;
-    if (volume < 0) {
-      volume = 0;
-    }
-    if (volume > 100) {
-      volume = 100;
-    }
-    if (media_player_) {
-      media_player_->setVolume(volume);
-    }
-    valid_cmd = true;
+  if(wParam == WM_XBUTTONDOWN){
+      MSLLHOOKSTRUCT* pMouseStruct = (MSLLHOOKSTRUCT*)lParam;
+      UINT x_button = GET_XBUTTON_WPARAM(pMouseStruct->mouseData);
+      if(x_button == XBUTTON2){
+          qDebug() << "forward";
+      }
+      if(x_button == XBUTTON1
+              ){
+          qDebug() << "backwards";
+      }
   }
   if (wParam == WM_MOUSEWHEEL) {
     MSLLHOOKSTRUCT* pMouseStruct = (MSLLHOOKSTRUCT*)lParam;
